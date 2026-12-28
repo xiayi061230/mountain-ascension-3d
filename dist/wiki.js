@@ -1,0 +1,18 @@
+// Unofficial fan-game interpretation. Facts/name references: https://fanrenwiki.com/.
+// The challenge order, powers and stats are original gameplay design, not the novel's chronology.
+export const WIKI='https://fanrenwiki.com/';
+export const BOSSES=[
+ {name:'银月狼',shape:'wolf',color:0x9ebed0,accent:0xc8f3ff,desc:'银白狼形、迅疾扑击。'},
+ {name:'火蟾兽',shape:'toad',color:0x8d3c2b,accent:0xffa33d,desc:'古蟾赤皮、伏地腾跃、火焰威势。'},
+ {name:'墨蛟',shape:'dragon',color:0x152b2c,accent:0x82edb0,desc:'深色鳞甲、蛇身盘绕、碧眼。'},
+ {name:'裂风兽',shape:'bird',color:0x284d68,accent:0x81d8ff,desc:'海兽与妖鸟之间的风属性异兽。'},
+ {name:'寒蛟',shape:'dragon',color:0x8da7b5,accent:0xc4f5ff,desc:'白色寒蛟的冰霜形态。'},
+ {name:'碧眼真蟾',shape:'toad',color:0x455f35,accent:0xb4fa70,desc:'蛮荒古兽，翠眼，体型粗壮。'},
+ {name:'黑猊兽',shape:'lion',color:0x2d343d,accent:0xe9aa66,desc:'龙首狮身，暗色真灵。'},
+ {name:'五色孔雀',shape:'peacock',color:0x2b6e6a,accent:0xf6d181,desc:'展开五色彩翎的真灵形象。'}
+];
+export const heroWiki={han:'han-li',nan:'nan-gong-wan',li:'li-hua-yuan',hong:'hong-fu',yin:'yin-yue',lei:'lei-wan-he',wang:'wang-chan',song:'song-yu'};
+export function wikiHero(id){return heroWiki[id]?WIKI+'characters/'+heroWiki[id]+'/':WIKI+'characters/';}
+export const HERO_ART={"han":{"page":"https://fanrenwiki.com/characters/han-li/","image":"https://img.fanrenwiki.com/characters/hanli/avatar-4f18db1929d9f4fe.webp"},"nan":{"page":"https://fanrenwiki.com/characters/nan-gong-wan/","image":"https://img.fanrenwiki.com/characters/nangongwan/avatar-674532f9a526ca70.webp"},"li":{"page":"https://fanrenwiki.com/characters/li-hua-yuan/","image":"https://img.fanrenwiki.com/characters/lihuayuan/avatar-d59d4ab417a288f3.webp"},"hong":{"page":"https://fanrenwiki.com/characters/hong-fu/","image":"https://img.fanrenwiki.com/characters/hongfu/avatar-b05a678a84dad28f.webp"},"zi":{"page":"https://fanrenwiki.com/characters/zi-ling/","image":"https://img.fanrenwiki.com/characters/ziling/avatar-4e1d2c5fe79e0795.webp"},"yuan":{"page":"https://fanrenwiki.com/characters/yuan-yao/","image":"https://img.fanrenwiki.com/characters/yuanyao/avatar-a02cca87ce455fe9.webp"},"yin":{"page":"https://fanrenwiki.com/characters/yin-yue/","image":"https://img.fanrenwiki.com/characters/yinyue/avatar-cc8d7174a0d337d3.webp"},"xin":{"page":"https://fanrenwiki.com/characters/xin-ru-yin/","image":"https://img.fanrenwiki.com/characters/xinruyin/avatar-1ee9e2f0b36606e8.webp"},"hanY":{"page":"https://fanrenwiki.com/characters/han-yun-zhi/","image":"https://img.fanrenwiki.com/characters/hanyunzhi/avatar-b4a3addff9a5ff75.webp"},"lei":{"page":"https://fanrenwiki.com/characters/lei-wan-he/","image":"https://img.fanrenwiki.com/characters/leiwanhe/avatar-a23b9f6f605dac05.webp"},"man":{"page":"https://fanrenwiki.com/characters/man-hu-zi/","image":"https://img.fanrenwiki.com/characters/manhuzi/avatar-306091b92b8d7c7b.webp"},"wang":{"page":"https://fanrenwiki.com/characters/wang-chan/","image":"https://img.fanrenwiki.com/characters/wangchan/avatar-6c0e8b5855e18b76.webp"},"song":{"page":"https://fanrenwiki.com/characters/song-yu/","image":"https://img.fanrenwiki.com/characters/songyu/thumbnails/avatar-f39c4ce143c34565.webp"}};
+export const beastPages=['yin-yue-lang','huo-chan-shou','mo-jiao','lie-feng-shou','han-jiao','bi-yan-zhen-chan','hei-ni-shou','wu-se-kong-que'];
+export const beastArt=['yin-yue-lang-full-e9d72e779cb72ce3','huo-chan-shou-full-087bf62563a07831','mo-jiao-full-ba6e0977ffb32484','lie-feng-shou-full-7f13d8319ad237b7','han-jiao-full-8e50e5217136e103','bi-yan-zhen-chan-full-c22d06de7c0502b3','hei-ni-shou-full-68491ae5b7bf0336','wu-se-kong-que-full-178d28e0bd7d5690'].map(path=>'https://img.fanrenwiki.com/catalog/v1/creatures/'+path+'.webp');

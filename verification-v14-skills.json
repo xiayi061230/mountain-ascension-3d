@@ -1,0 +1,102 @@
+{
+  "heroes": [
+    {
+      "name": "韩立",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "7"
+    },
+    {
+      "name": "南宫婉",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    },
+    {
+      "name": "李化元",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    },
+    {
+      "name": "红拂",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    },
+    {
+      "name": "紫灵",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    },
+    {
+      "name": "元瑶",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    },
+    {
+      "name": "银月",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    },
+    {
+      "name": "辛如音",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    },
+    {
+      "name": "菡云芝",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    },
+    {
+      "name": "雷万鹤",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    },
+    {
+      "name": "蛮胡子",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "6"
+    },
+    {
+      "name": "王蝉",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    },
+    {
+      "name": "宋玉",
+      "normalAttack": true,
+      "q": true,
+      "e": true,
+      "cooldownNumber": "8"
+    }
+  ],
+  "all26": true,
+  "hanFreeProjectiles": true,
+  "thunderInWorld": true,
+  "arrayInWorld": true,
+  "lockedSkillsPreserved": true,
+  "cooldownOnTeleportPreserved": true,
+  "virtualTargetsGrantNoRewards": true
+}

@@ -1,0 +1,12 @@
+{
+  "revision": 5,
+  "mapKm": 84,
+  "remoteDenied": true,
+  "airborneDenied": true,
+  "rankLock": true,
+  "validTravel": true,
+  "seaTravel": true,
+  "seaRemoteDenied": true,
+  "trialRemoteDenied": true,
+  "cultivationAndLootPreserved": true
+}

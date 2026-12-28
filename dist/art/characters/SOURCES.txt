@@ -1,0 +1,7 @@
+Character topology: MakeHuman CC0 base mesh, CC0 facial morph targets and fitted eye/brow/lash/hair proxies and skin textures.
+Source: https://github.com/makehumancommunity/makehuman
+Asset license: https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md
+System assets: https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+12 original character-specific fits, custom garment meshes, hair ornaments, hand poses and texture coloration are original game content.
+References (not redistributed official production assets): https://fanrenwiki.com/characters/han-li/ and https://fanrenwiki.com/characters/
+No official television production mesh or materials were obtained. This is an independently made fan interpretation; no claim of exact anime likeness.

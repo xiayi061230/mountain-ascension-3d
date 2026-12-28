@@ -1,0 +1,12 @@
+{
+  "activationPercent": 4,
+  "drainPercentPerSecond": 3,
+  "reservePercent": 12,
+  "boostSpeed": 109.19999999999987,
+  "shieldedDamage": 5.5,
+  "normalDamage": 10,
+  "damageMultiplier": 0.55,
+  "normalFlightRetained": true,
+  "autoStop": true,
+  "rankPreserved": true
+}

@@ -1,0 +1,22 @@
+HanLi GLB, self-made Blender 4.3.2 character; not an official animation asset.
+Base facial anatomy/skin/eyebrows/eyelashes: MakeHuman CC0 assets,
+https://github.com/makehumancommunity/makehuman and LICENSE.ASSETS.md.
+HanLi silhouette guided by https://fanrenwiki.com/characters/han-li/ (AI fan image, not production model).
+Original custom sculpted hair, clothing, ornament, cloth patterns, 26-bone skinning and idle/run/cast/flight keyframes.
+Mobile geometry reduced with Blender from the high-resolution native model, preserving texture UVs and skin weights.
+Three.js GLTFLoader, SkeletonUtils, BufferGeometryUtils v0.170.0, MIT (see vendor/THREE-LICENSE).
+
+V17: compared the real animation frames (not the fan reference) at:
+https://min.news/comics/1c801e61b05ac31266bd8ed035cd805f.html
+https://www.sohu.com/a/927490381_122486082
+Front/three-quarter stills from the reported animation episodes were used as private visual references.
+Reference-guided geometry modifications: narrower cheeks/jaw and almond lids, compact lower face,
+swept head-surface hair topology, wider shoulder armor with sculpted gold scrolls, V-neckline and belt clasp.
+Original CC0 skin UV retained with a subtle reference-guided albedo colour correction. No official 3D source obtained.
+
+V19: rebuilt in Blender against the owner's uploaded frontal screenshot of Yuan Ying Han Li.
+Reference-specific head proportions, individual swept hair locks, crossed pale-blue cloth collar,
+curved gold relief shoulder pieces, dark teal long vest, layered gold waist clasp and red silk tassels.
+Skin UV colour fitted only to valid face regions; the reference board is excluded from the runtime GLB.
+The model is a new self-made interpretation, not the original animated production mesh.
+Flight leg spacing, hand grip, weapon contact, skinning and eight actions were separately verified.

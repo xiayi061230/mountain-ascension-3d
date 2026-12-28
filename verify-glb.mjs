@@ -1,0 +1,7 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const f=fs.readFileSync('dist/art/models/hanli.glb');assert.equal(f.toString('ascii',0,4),'glTF');assert.equal(f.readUInt32LE(4),2);assert.equal(f.readUInt32LE(8),f.length);
+const n=f.readUInt32LE(12);const j=JSON.parse(f.toString('utf8',20,20+n));const bin=f.subarray(20+n+8);
+const acc=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],n=a.type==='VEC4'?4:1;return {a,v,n,offset:(v.byteOffset||0)+(a.byteOffset||0),stride:v.byteStride||n*(a.componentType===5126?4:a.componentType===5123?2:1)}};
+let triangles=0,verts=0;for(const mesh of j.meshes)for(const p of mesh.primitives){triangles+=j.accessors[p.indices].count/3;const w=acc(p.attributes.WEIGHTS_0);const k=acc(p.attributes.JOINTS_0);assert.equal(w.a.count,k.a.count);verts+=w.a.count;for(let i=0;i<w.a.count;i++){let sum=0;for(let c=0;c<4;c++)sum+=w.a.componentType===5126?bin.readFloatLE(w.offset+i*w.stride+c*4):w.a.componentType===5123?bin.readUInt16LE(w.offset+i*w.stride+c*2)/65535:bin.readUInt8(w.offset+i*w.stride+c)/255;assert.ok(Math.abs(sum-1)<.005, 'weights normalized')}}
+assert.equal(j.skins[0].joints.length,26);assert.deepEqual(j.animations.map(a=>a.name).sort(),['Array','Attack','Cast','Dash','Flight','Guard','Idle','Run']);assert.ok(triangles>100000&&triangles<260000);
+console.log(JSON.stringify({bytes:f.length,meshes:j.meshes.length,bones:26,clips:j.animations.map(a=>a.name),triangles,skinVertices:verts,weightsNormalized:true},null,2));

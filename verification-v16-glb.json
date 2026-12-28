@@ -1,0 +1,14 @@
+{
+  "bytes": 7762224,
+  "meshes": 17,
+  "bones": 26,
+  "clips": [
+    "Cast",
+    "Flight",
+    "Idle",
+    "Run"
+  ],
+  "triangles": 130904,
+  "skinVertices": 74420,
+  "weightsNormalized": true
+}

@@ -1,0 +1,83 @@
+{
+  "terrainTiles": 194,
+  "terrainTriangles": 113344,
+  "detailChunks": 155,
+  "instanceProps": 5334,
+  "detailTriangles": 109488,
+  "visibleChunksAtStart": 5,
+  "additionalVisibleTrianglesAtStart": 14700,
+  "constructionMs": 9172,
+  "stats": {
+    "regions": {
+      "黄枫谷·太岳山门": {
+        "theme": "秋枫古道",
+        "props": 771,
+        "pavingQuads": 120
+      },
+      "太岳山·藏剑台": {
+        "theme": "剑冢石阵",
+        "props": 521,
+        "pavingQuads": 120
+      },
+      "血色禁地·墨蛟潭": {
+        "theme": "墨蛟遗迹",
+        "props": 461,
+        "pavingQuads": 120
+      },
+      "乱星海·虚天殿": {
+        "theme": "虚天海港",
+        "props": 771,
+        "pavingQuads": 120
+      },
+      "北冥·小极宫": {
+        "theme": "小极宫冰晶",
+        "props": 220,
+        "pavingQuads": 120
+      },
+      "大晋·昆吾山": {
+        "theme": "昆吾山金阶",
+        "props": 767,
+        "pavingQuads": 120
+      },
+      "蛮荒山林·伏魔坛": {
+        "theme": "蛮荒密林",
+        "props": 764,
+        "pavingQuads": 120
+      },
+      "五龙海·飞升幻阵": {
+        "theme": "五龙飞升台",
+        "props": 696,
+        "pavingQuads": 120
+      }
+    },
+    "outerSea": {
+      "虚天殿海港": {
+        "props": 103,
+        "pavingQuads": 1
+      },
+      "五龙海港": {
+        "props": 100,
+        "pavingQuads": 1
+      },
+      "外海浅礁": {
+        "props": 40,
+        "pavingQuads": 0
+      },
+      "万丈海": {
+        "props": 40,
+        "pavingQuads": 0
+      },
+      "妖王深海": {
+        "props": 40,
+        "pavingQuads": 0
+      },
+      "裂风巢": {
+        "props": 40,
+        "pavingQuads": 0
+      }
+    },
+    "coastSegments": 1266,
+    "props": 5334,
+    "quads": 2861
+  }
+}

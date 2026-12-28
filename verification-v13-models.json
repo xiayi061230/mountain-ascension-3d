@@ -1,0 +1,112 @@
+{
+  "heroes": [
+    {
+      "name": "韩立",
+      "anatomicalTriangles": 21596,
+      "totalTriangles": 191928
+    },
+    {
+      "name": "南宫婉",
+      "anatomicalTriangles": 21596,
+      "totalTriangles": 110860
+    },
+    {
+      "name": "李化元",
+      "anatomicalTriangles": 22840,
+      "totalTriangles": 81184
+    },
+    {
+      "name": "红拂",
+      "anatomicalTriangles": 22840,
+      "totalTriangles": 99856
+    },
+    {
+      "name": "紫灵",
+      "anatomicalTriangles": 21596,
+      "totalTriangles": 74988
+    },
+    {
+      "name": "元瑶",
+      "anatomicalTriangles": 21596,
+      "totalTriangles": 72760
+    },
+    {
+      "name": "银月",
+      "anatomicalTriangles": 21596,
+      "totalTriangles": 99236
+    },
+    {
+      "name": "辛如音",
+      "anatomicalTriangles": 22840,
+      "totalTriangles": 105680
+    },
+    {
+      "name": "菡云芝",
+      "anatomicalTriangles": 22840,
+      "totalTriangles": 101824
+    },
+    {
+      "name": "雷万鹤",
+      "anatomicalTriangles": 21596,
+      "totalTriangles": 68992
+    },
+    {
+      "name": "蛮胡子",
+      "anatomicalTriangles": 22840,
+      "totalTriangles": 163768
+    },
+    {
+      "name": "王蝉",
+      "anatomicalTriangles": 21596,
+      "totalTriangles": 169000
+    }
+  ],
+  "items": [
+    {
+      "id": "herbs",
+      "triangles": 14256
+    },
+    {
+      "id": "ore",
+      "triangles": 564
+    },
+    {
+      "id": "pills",
+      "triangles": 4232
+    },
+    {
+      "id": "geng",
+      "triangles": 584
+    },
+    {
+      "id": "palm",
+      "triangles": 17340
+    },
+    {
+      "id": "core6",
+      "triangles": 3734
+    },
+    {
+      "id": "core7",
+      "triangles": 4712
+    },
+    {
+      "id": "core8",
+      "triangles": 7776
+    },
+    {
+      "id": "core9",
+      "triangles": 6720
+    },
+    {
+      "id": "core10",
+      "triangles": 8224
+    }
+  ],
+  "sword": 13960,
+  "wing": 97008,
+  "distinctFaces": true,
+  "animatedArticulation": true,
+  "physicalItemMesh": true,
+  "swordSwarm": 72
+}

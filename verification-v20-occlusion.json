@@ -1,0 +1,13 @@
+{
+  "hiddenWhenBlocking": {
+    "hiddenCanopyTrees": 2,
+    "hiddenTrunks": 2
+  },
+  "restoredWhenLeaving": {
+    "hiddenCanopyTrees": 0,
+    "hiddenTrunks": 0
+  },
+  "hiddenInstancesBefore": 22,
+  "hiddenInstancesAfter": 0,
+  "collisionCountUnchanged": 315
+}

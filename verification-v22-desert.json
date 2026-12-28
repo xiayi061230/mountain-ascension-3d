@@ -1,0 +1,78 @@
+{
+  "rows": [
+    {
+      "site": "流沙古城",
+      "array": "desert-0",
+      "visibleArchitecture": 1034,
+      "wildlifeNear": 13,
+      "ground": 227,
+      "terrain": {
+        "active": 97,
+        "cached": 36,
+        "total": 133,
+        "maxTotal": 133,
+        "nearSub": 24,
+        "farSub": 10,
+        "created": 194,
+        "cellX": -175,
+        "cellZ": 172
+      }
+    },
+    {
+      "site": "月泉绿洲",
+      "array": "desert-1",
+      "visibleArchitecture": 2089,
+      "wildlifeNear": 14,
+      "ground": 271,
+      "terrain": {
+        "active": 97,
+        "cached": 36,
+        "total": 133,
+        "maxTotal": 133,
+        "nearSub": 24,
+        "farSub": 10,
+        "created": 291,
+        "cellX": -175,
+        "cellZ": 166
+      }
+    },
+    {
+      "site": "赤砂遗迹",
+      "array": "desert-2",
+      "visibleArchitecture": 260,
+      "wildlifeNear": 16,
+      "ground": 92,
+      "terrain": {
+        "active": 97,
+        "cached": 36,
+        "total": 133,
+        "maxTotal": 133,
+        "nearSub": 24,
+        "farSub": 10,
+        "created": 388,
+        "cellX": -198,
+        "cellZ": 182
+      }
+    },
+    {
+      "site": "风蚀峡谷",
+      "array": "desert-3",
+      "visibleArchitecture": 576,
+      "wildlifeNear": 14,
+      "ground": 78,
+      "terrain": {
+        "active": 97,
+        "cached": 36,
+        "total": 133,
+        "maxTotal": 133,
+        "nearSub": 24,
+        "farSub": 10,
+        "created": 485,
+        "cellX": -154,
+        "cellZ": 185
+      }
+    }
+  ],
+  "wildernessProps": 4995,
+  "wildernessWildlife": 15
+}

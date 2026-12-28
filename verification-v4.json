@@ -1,0 +1,214 @@
+{
+  "results": [
+    {
+      "lv": 1,
+      "successes": 4,
+      "attempts": 4
+    },
+    {
+      "lv": 2,
+      "successes": 4,
+      "attempts": 4
+    },
+    {
+      "lv": 3,
+      "successes": 4,
+      "attempts": 4
+    },
+    {
+      "lv": 4,
+      "successes": 4,
+      "attempts": 4
+    },
+    {
+      "lv": 5,
+      "successes": 4,
+      "attempts": 4
+    },
+    {
+      "lv": 6,
+      "successes": 1,
+      "attempts": 4
+    },
+    {
+      "lv": 7,
+      "successes": 3,
+      "attempts": 4
+    },
+    {
+      "lv": 8,
+      "successes": 2,
+      "attempts": 4
+    }
+  ],
+  "skillPairs": [
+    [
+      "韩立",
+      "dash",
+      "swords"
+    ],
+    [
+      "南宫婉",
+      "heal",
+      "fire"
+    ],
+    [
+      "李化元",
+      "shield",
+      "cone"
+    ],
+    [
+      "红拂",
+      "blink",
+      "rain"
+    ],
+    [
+      "紫灵",
+      "stealth",
+      "sound"
+    ],
+    [
+      "元瑶",
+      "restore",
+      "drain"
+    ],
+    [
+      "银月",
+      "fox",
+      "freeze"
+    ],
+    [
+      "辛如音",
+      "ward",
+      "array"
+    ],
+    [
+      "菡云芝",
+      "petguard",
+      "pets"
+    ],
+    [
+      "雷万鹤",
+      "thunder",
+      "chain"
+    ],
+    [
+      "蛮胡子",
+      "body",
+      "quake"
+    ],
+    [
+      "王蝉",
+      "blood",
+      "blood"
+    ]
+  ],
+  "formation": {
+    "actual36": 36,
+    "actual72": 72,
+    "formationDamage": 2.3499999999999943,
+    "volleyCount": 24,
+    "volleyDamage": 10.899999999999977
+  },
+  "modelStats": [
+    {
+      "name": "韩立",
+      "meshes": 258,
+      "triangles": 133468
+    },
+    {
+      "name": "南宫婉",
+      "meshes": 200,
+      "triangles": 107556
+    },
+    {
+      "name": "李化元",
+      "meshes": 218,
+      "triangles": 91976
+    },
+    {
+      "name": "红拂",
+      "meshes": 225,
+      "triangles": 101356
+    },
+    {
+      "name": "紫灵",
+      "meshes": 185,
+      "triangles": 92536
+    },
+    {
+      "name": "元瑶",
+      "meshes": 185,
+      "triangles": 92264
+    },
+    {
+      "name": "银月",
+      "meshes": 193,
+      "triangles": 103328
+    },
+    {
+      "name": "辛如音",
+      "meshes": 205,
+      "triangles": 115968
+    },
+    {
+      "name": "菡云芝",
+      "meshes": 200,
+      "triangles": 112600
+    },
+    {
+      "name": "雷万鹤",
+      "meshes": 189,
+      "triangles": 90392
+    },
+    {
+      "name": "蛮胡子",
+      "meshes": 226,
+      "triangles": 130720
+    },
+    {
+      "name": "王蝉",
+      "meshes": 251,
+      "triangles": 132692
+    }
+  ],
+  "world": {
+    "tiles": 196,
+    "meshes": 14163,
+    "mapMeters": 840
+  },
+  "roots": [
+    [
+      "five",
+      0.65,
+      22
+    ],
+    [
+      "four",
+      0.79,
+      38
+    ],
+    [
+      "three",
+      1.02,
+      22
+    ],
+    [
+      "two",
+      1.27,
+      12
+    ],
+    [
+      "heaven",
+      1.75,
+      4
+    ],
+    [
+      "variant",
+      1.75,
+      2
+    ]
+  ],
+  "methodCount": 11,
+  "sectCount": 12
+}

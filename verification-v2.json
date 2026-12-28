@@ -1,0 +1,140 @@
+{
+  "results": [
+    {
+      "lv": 1,
+      "successes": 4,
+      "attempts": 4
+    },
+    {
+      "lv": 2,
+      "successes": 4,
+      "attempts": 4
+    },
+    {
+      "lv": 3,
+      "successes": 4,
+      "attempts": 4
+    },
+    {
+      "lv": 4,
+      "successes": 4,
+      "attempts": 4
+    },
+    {
+      "lv": 5,
+      "successes": 3,
+      "attempts": 4
+    },
+    {
+      "lv": 6,
+      "successes": 3,
+      "attempts": 4
+    },
+    {
+      "lv": 7,
+      "successes": 2,
+      "attempts": 4
+    },
+    {
+      "lv": 8,
+      "successes": 1,
+      "attempts": 4
+    }
+  ],
+  "skillPairs": [
+    [
+      "韩立",
+      "dash",
+      "swords"
+    ],
+    [
+      "南宫婉",
+      "heal",
+      "fire"
+    ],
+    [
+      "李化元",
+      "shield",
+      "cone"
+    ],
+    [
+      "红拂",
+      "blink",
+      "rain"
+    ],
+    [
+      "紫灵",
+      "stealth",
+      "sound"
+    ],
+    [
+      "元瑶",
+      "restore",
+      "drain"
+    ],
+    [
+      "银月",
+      "fox",
+      "freeze"
+    ],
+    [
+      "辛如音",
+      "ward",
+      "array"
+    ],
+    [
+      "菡云芝",
+      "petguard",
+      "pets"
+    ],
+    [
+      "雷万鹤",
+      "thunder",
+      "chain"
+    ],
+    [
+      "蛮胡子",
+      "body",
+      "quake"
+    ],
+    [
+      "王蝉",
+      "blood",
+      "blood"
+    ]
+  ],
+  "roots": [
+    [
+      "five",
+      0.65,
+      22
+    ],
+    [
+      "four",
+      0.79,
+      38
+    ],
+    [
+      "three",
+      1.02,
+      22
+    ],
+    [
+      "two",
+      1.27,
+      12
+    ],
+    [
+      "heaven",
+      1.75,
+      4
+    ],
+    [
+      "variant",
+      1.75,
+      2
+    ]
+  ],
+  "methodCount": 11,
+  "sectCount": 12
+}

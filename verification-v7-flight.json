@@ -1,0 +1,14 @@
+{
+  "meshCount": 6,
+  "triangles": 84672,
+  "wingFlightHeight": 7.2,
+  "swordHeight": 4,
+  "wingSpeed": 54.080000000000155,
+  "swordSpeed": 34.320000000000164,
+  "windEscape": 28,
+  "combatEscape": 8.400000000000006,
+  "waterLandingBlocked": true,
+  "teleportReset": true,
+  "rankGate": true,
+  "rankPreserved": true
+}

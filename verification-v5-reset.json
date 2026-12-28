@@ -1,0 +1,8 @@
+{
+  "browser_fixture": "revision 3, unlocked=7, cleared all eight stages, 72 forged blades, resources, advanced method",
+  "before": {"realm":"大乘","stage":"08 / 08"},
+  "cancel_preserves_realm":true,
+  "confirmed_reset": {"reroll_root":true,"realm":"炼气","stage":"01 / 08","herbs":0,"ore":0,"pills":2,"geng":0,"advanced_methods_locked":true,"advanced_skills_locked":true},
+  "after_reload":{"realm":"炼气","stage":"01 / 08","later_zones_locked":7},
+  "notes":"Tested with preview UI through actual profile, confirmation, root, character, sect and method selection, inventory, reload and map."
+}

@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import * as T from './dist/vendor/three.module.js';import {makeWorld,zones,height} from './dist/world.js';
+const scene=new T.Scene(),w=makeWorld(scene,{isSoftware:true},'low');
+const n=w.obstacles.length,tree=w.obstacles.find(o=>o.isTree&&Math.hypot(o.x-zones[0].x,o.z-zones[0].z)<60);assert.ok(tree);
+const player={x:tree.x-4,y:height(tree.x-4,tree.z),z:tree.z};
+const first=w.cameraOcclusion({x:tree.x+3,y:tree.cameraMinY+1.5,z:tree.z},player);
+assert.ok(first.hiddenCanopyTrees>0&&first.hiddenTrunks>0);
+let hidden=0;scene.traverse(o=>{if(o.userData.hiddenInstances)hidden+=o.userData.hiddenInstances.size});assert.ok(hidden>0);
+const q=zones[3],p={x:q.x,y:height(q.x,q.z)+30,z:q.z};const next=w.cameraOcclusion({x:p.x,y:p.y+5,z:p.z+12},p);
+assert.deepEqual(next,{hiddenCanopyTrees:0,hiddenTrunks:0});let after=0;scene.traverse(o=>{if(o.userData.hiddenInstances)after+=o.userData.hiddenInstances.size});assert.equal(after,0);assert.equal(w.obstacles.length,n);
+console.log(JSON.stringify({hiddenWhenBlocking:first,restoredWhenLeaving:next,hiddenInstancesBefore:hidden,hiddenInstancesAfter:after,collisionCountUnchanged:n},null,2));

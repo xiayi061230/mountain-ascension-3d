@@ -1,0 +1,6 @@
+{"fixture":{"major":"元婴","substage":"中期","xp":59,"requirement":72,"region":"乱星海","forged":36},
+"before":{"realm":"元婴中期","xp":"81%","hp":"143/143","region":"乱星海"},
+"afterTravel":{"realm":"元婴中期","xp":"81%","hp":"143/143","region":"黄枫谷","wing":"风雷翅","swords":36},
+"afterReload":{"realm":"元婴中期","xp":"81%","region":"黄枫谷"},
+"afterMeditation":{"realm":"元婴中期巅峰","xp":47,"requirement":78,"hp":"146/146"},
+"lowerAreaTrial":{"realm":"元婴中期巅峰","thunderEnabled":true,"arrayEnabled":true}}

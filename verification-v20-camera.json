@@ -1,0 +1,16 @@
+{
+  "rightDragHorizontal": true,
+  "rightDragVertical": true,
+  "twoFingerZoom": true,
+  "rotationDegrees": 584.4169510334395,
+  "unrelatedPointerIgnored": true,
+  "canvasTapDoesNotMove": true,
+  "pointerReset": true,
+  "desktopClick": true,
+  "pitchRangeDegrees": [
+    -33.231552117587746,
+    67.03606203030631
+  ],
+  "terrainAndObstacleCollision": true,
+  "flightClearance": true
+}
