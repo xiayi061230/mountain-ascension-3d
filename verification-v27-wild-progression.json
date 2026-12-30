@@ -1,0 +1,58 @@
+{
+  "all48OutdoorStages": 48,
+  "worldWildlife": [
+    {
+      "region": "黄枫谷·太岳山门",
+      "spawns": 21,
+      "rank": 0
+    },
+    {
+      "region": "太岳山·藏剑台",
+      "spawns": 16,
+      "rank": 1
+    },
+    {
+      "region": "血色禁地·墨蛟潭",
+      "spawns": 15,
+      "rank": 2
+    },
+    {
+      "region": "乱星海·虚天殿",
+      "spawns": 15,
+      "rank": 3
+    },
+    {
+      "region": "北冥·小极宫",
+      "spawns": 15,
+      "rank": 4
+    },
+    {
+      "region": "大晋·昆吾山",
+      "spawns": 18,
+      "rank": 5
+    },
+    {
+      "region": "蛮荒山林·伏魔坛",
+      "spawns": 13,
+      "rank": 6
+    },
+    {
+      "region": "五龙海·飞升幻阵",
+      "spawns": 14,
+      "rank": 7
+    }
+  ],
+  "actualSwordKill": true,
+  "initialXP": 18,
+  "majorBreakthrough": "0 -> 1",
+  "newXP": 17,
+  "killCount": 2,
+  "cores": 2,
+  "lootVisible": true,
+  "duplicateRewardPrevented": true,
+  "respawnProtected": true,
+  "regionAndProgressPreserved": true,
+  "landDefeatSafe": true,
+  "ui": "黄枫谷 · 筑基初期",
+  "stored": true
+}

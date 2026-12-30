@@ -3,12 +3,13 @@ import * as T from './vendor/three.module.js';
 import {ITEM_MESHES} from './art/items/mesh-data.js';
 const prototypes=new Map();
 function decode(s,C){return new C(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer)}
-const names={herbs:'灵草',ore:'灵矿',pills:'回元丹',geng:'庚精',palm:'掌天瓶',core6:'六级妖丹',core7:'七级妖丹',core8:'八级妖丹',core9:'九级妖丹',core10:'十级妖丹'};
+const names={herbs:'灵草',ore:'灵矿',pills:'回元丹',geng:'庚精',palm:'掌天瓶',core1:'一级妖丹',core3:'三级妖丹',core4:'四级妖丹',core11:'化神妖丹',core13:'炼虚妖丹',core15:'合体妖丹',core17:'大乘妖丹',core6:'六级妖丹',core7:'七级妖丹',core8:'八级妖丹',core9:'九级妖丹',core10:'十级妖丹'};
 export const ITEM_IDS=Object.keys(names);
-export function itemName(id){return names[id]||'法宝'}
+export function itemName(id){return names[id]||(/^core\d+$/.test(id)?(Number(id.slice(4))>10?({11:'化神',13:'炼虚',15:'合体',17:'大乘'}[Number(id.slice(4))]||'高阶'):id.slice(4)+'级')+'妖丹':'法宝')}
+const coreAlias=id=>/^core\d+$/.test(id)?'core'+Math.max(6,Math.min(10,Number(id.slice(4)))):id;
 export function makeItemModel(id,{ground=false,scale=1}={}){
  let base=prototypes.get(id);
- if(!base){base=new T.Group();for(const [props,p,n,i,big,count] of ITEM_MESHES[id]||ITEM_MESHES.ore){
+ if(!base){base=new T.Group();for(const [props,p,n,i,big,count] of ITEM_MESHES[coreAlias(id)]||ITEM_MESHES.ore){
   const [r,g,b,m,rough,em]=props,col=(r<<16)|(g<<8)|b;
   let geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(decode(p,Int16Array),a=>a/10000),3));
@@ -19,7 +20,7 @@ export function makeItemModel(id,{ground=false,scale=1}={}){
  }base.name='Blender · '+itemName(id);prototypes.set(id,base)}
  const g=base.clone(true);if(ground){const b=new T.Box3().setFromObject(g);for(let o of g.children)o.position.y-=b.min.y}g.scale.setScalar(scale);return g
 }
-export function itemTriangleCount(id){return (ITEM_MESHES[id]||[]).reduce((a,m)=>a+m[5],0)}
+export function itemTriangleCount(id){return (ITEM_MESHES[coreAlias(id)]||[]).reduce((a,m)=>a+m[5],0)}
 // A smaller render mesh for repeated herbs; exact high-detail Blender herb is used in the inventory viewer.
 let herbLOD=null;
 export function makeWorldItem(id){

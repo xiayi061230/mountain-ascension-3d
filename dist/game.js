@@ -20,16 +20,17 @@ import {BOSSES,WIKI,HERO_ART,beastPages,beastArt} from './wiki.js';
 import {mapRatio,mapCoord,geographicName,mapImage,paintAtlas,paintMinimap} from './map-ui.js';
 import {SEA_SPECIES,SEA_SECTORS,inOuterSea,makeSeaSpots,seaSpotsNear,makeSeaModel} from './sea-beasts.js';
 import {DESERT_SPECIES,desertSpotsNear} from './desert-beasts.js';
-import {SUBSTAGES,stageNeed,normalizeProgress,addCultivation,readyForBreakthrough,completeCultivationTrial} from './progression.js';
+import {LAND_SPECIES,mainlandSpotsNear,speciesRank,wildCultivationBase} from './mainland-beasts.js';
+import {SUBSTAGES,stageNeed,normalizeProgress,addCultivation,readyForBreakthrough,completeCultivationTrial,completeWildCultivation} from './progression.js';
 import {createControlEditor} from './controls-editor.js';
 import {actionForCode,codeForEvent,MOVE_KEYS} from './input-controls.js';
 import {ROOTS,HEROES,SECTS,METHODS,ELEMENTS,attrColors,getBy,rollRoot,rootText,profileValid,calcBuild} from './cultivation.js';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), TAU=Math.PI*2, dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z), rng=(a,b)=>a+Math.random()*(b-a);
 const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<850;
 const realms=zones.map(z=>z.realm), story=['踏入黄枫谷，采集灵气并挑战银月狼幻影。','古剑坪凝灵，挑战火蟾兽幻影。','血色禁地中争夺灵珠，对战墨蛟幻影。','乱星海之上，迎战裂风兽幻影。','小极宫寒境，挑战寒蛟幻影。','蛮荒古境，挑战碧眼真蟾幻影。','天穹古阵汇集万法，迎战黑猊兽幻影。','登仙幻境，挑战五色孔雀幻影。'];
-function freshSave(opts={}){return {revision:5,profile:null,unlocked:0,region:0,substage:0,cultivationXP:0,ascended:false,seaCores:{},seaKills:0,waypoint:null,lastArrayId:null,cleared:[],herbs:0,ore:0,geng:0,forged:0,pills:2,totalKills:0,best:{},last:{x:zones[0].x,z:zones[0].z+17},opts:{quality:mobile?'low':'high',music:true,sfx:true,cameraSensitivity:1,...opts}}}
+function freshSave(opts={}){return {revision:5,profile:null,unlocked:0,region:0,substage:0,cultivationXP:0,ascended:false,seaCores:{},seaKills:0,desertKills:0,landKills:0,wildBreakthroughs:[],waypoint:null,lastArrayId:null,cleared:[],herbs:0,ore:0,geng:0,forged:0,pills:2,totalKills:0,best:{},last:{x:zones[0].x,z:zones[0].z+17},opts:{quality:mobile?'low':'high',music:true,sfx:true,cameraSensitivity:1,...opts}}}
 let saveData=freshSave();
-try{const v=JSON.parse(localStorage.getItem('mountain-ascension-3d-v1'));if(v){saveData={...saveData,...v,opts:{...saveData.opts,...v.opts}};saveData.unlocked=clamp(+saveData.unlocked||0,0,7);if(!Array.isArray(saveData.cleared))saveData.cleared=[];if(!profileValid(saveData.profile)||saveData.profile?.partial)saveData.profile=null;if((v.revision||0)<3){saveData.last={x:zones[saveData.unlocked].x,z:zones[saveData.unlocked].z+4};saveData.revision=3;saveData.geng=saveData.unlocked>=3?1:0;saveData.forged=saveData.unlocked>=5?72:saveData.unlocked>=3?36:0}normalizeProgress(saveData,v);saveData.seaCores=saveData.seaCores&&typeof saveData.seaCores==='object'?saveData.seaCores:{};saveData.seaKills=Number(saveData.seaKills)||0;if(!saveData.waypoint||!Number.isFinite(saveData.waypoint.x)||!Number.isFinite(saveData.waypoint.z))saveData.waypoint=null;else saveData.waypoint={x:clamp(saveData.waypoint.x,-WORLD,WORLD),z:clamp(saveData.waypoint.z,-WORLD,WORLD)};if((v.revision||0)<5){if((v.revision||0)>=3)saveData.last=migrateV20Point(v.last,zones,SEA_SECTORS)||{x:zones[saveData.region].x,z:zones[saveData.region].z+17};saveData.waypoint=migrateV20Point(v.waypoint,zones,SEA_SECTORS);saveData.lastArrayId=null;}saveData.revision=5;if(!saveData.profile)saveData=freshSave(saveData.opts)}}catch{}
+try{const v=JSON.parse(localStorage.getItem('mountain-ascension-3d-v1'));if(v){saveData={...saveData,...v,opts:{...saveData.opts,...v.opts}};saveData.unlocked=clamp(+saveData.unlocked||0,0,7);if(!Array.isArray(saveData.cleared))saveData.cleared=[];if(!profileValid(saveData.profile)||saveData.profile?.partial)saveData.profile=null;if((v.revision||0)<3){saveData.last={x:zones[saveData.unlocked].x,z:zones[saveData.unlocked].z+4};saveData.revision=3;saveData.geng=saveData.unlocked>=3?1:0;saveData.forged=saveData.unlocked>=5?72:saveData.unlocked>=3?36:0}normalizeProgress(saveData,v);saveData.seaCores=saveData.seaCores&&typeof saveData.seaCores==='object'?saveData.seaCores:{};saveData.seaKills=Number(saveData.seaKills)||0;saveData.desertKills=Number(saveData.desertKills)||0;saveData.landKills=Number(saveData.landKills)||0;saveData.wildBreakthroughs=Array.isArray(saveData.wildBreakthroughs)?saveData.wildBreakthroughs:[];if(!saveData.waypoint||!Number.isFinite(saveData.waypoint.x)||!Number.isFinite(saveData.waypoint.z))saveData.waypoint=null;else saveData.waypoint={x:clamp(saveData.waypoint.x,-WORLD,WORLD),z:clamp(saveData.waypoint.z,-WORLD,WORLD)};if((v.revision||0)<5){if((v.revision||0)>=3)saveData.last=migrateV20Point(v.last,zones,SEA_SECTORS)||{x:zones[saveData.region].x,z:zones[saveData.region].z+17};saveData.waypoint=migrateV20Point(v.waypoint,zones,SEA_SECTORS);saveData.lastArrayId=null;}saveData.revision=5;if(!saveData.profile)saveData=freshSave(saveData.opts)}}catch{}
 let training=false,trainingBefore=null,mana=100,thunderCD=0,arrayCD=0,projectiles=[],projectileSwarm=null,swarmTrace=null,formation=null,fxGroups=[],targetLock=null,bossRage=0,flightVisual=null,bloodEscapeActive=false,bloodAura=null,bloodTrail=null,bloodPath=[],bloodSample=0,modelThumbs=new Map(),lab=null;
 const persist=()=>{if(training)return;try{localStorage.setItem('mountain-ascension-3d-v1',JSON.stringify(saveData))}catch{}};
 const characterMotion=createMotionState();
@@ -50,19 +51,32 @@ const controlUI=createControlEditor({
  settings:settingsMenu,notify,modal,selectButtons,bind,setMode,refresh
 });
 const travelNodes=getTravelNodes(zones,SEA_SECTORS);let pendingTravel=null;
-const seaSpots=makeSeaSpots(),seaRespawns=new Map(),seaModelPool=new Map();let seaSpawnTick=0,seaWasInside=false,desertWasInside=false;
+const seaSpots=makeSeaSpots(),seaRespawns=new Map(),seaModelPool=new Map();let seaSpawnTick=0,seaWasInside=false,desertWasInside=false,mainlandWasInside=false,lastWildGain=null;
 const atDesert=()=>!training&&desertRegion(player.x,player.z)&&height(player.x,player.z)>.35;
-const wildArea=()=>atSea()||atDesert();
+const atMainland=()=>!training&&!atSea()&&!atDesert()&&height(player.x,player.z)>.35;
+const wildArea=()=>atSea()||atDesert()||atMainland();
+const habitatOf=spot=>spot.habitat||(spot.land?'desert':'sea');
+const modelPoolKey=spot=>habitatOf(spot)+'-'+spot.type;
+const wildName=spec=>(spec.grade>10?realms[speciesRank(spec)]:spec.grade+'级')+' · '+spec.name;
 const atSea=()=>inOuterSea(player.x,player.z)&&!training;
-function dropWild(m,recycle=true){scene?.remove(m.model.object);if(recycle){let p=seaModelPool.get((m.land?"land-":"sea-")+m.type)||[];if(p.length<3){p.push(m.model);seaModelPool.set((m.land?"land-":"sea-")+m.type,p)}}m.dead=true;}
+function dropWild(m,recycle=true){scene?.remove(m.model.object);if(recycle){let p=seaModelPool.get(modelPoolKey(m.spot))||[];if(p.length<3){p.push(m.model);seaModelPool.set(modelPoolKey(m.spot),p)}}m.dead=true;}
 function clearWild(){for(let m of mobs.filter(m=>m.wild&&!m.dead))dropWild(m);mobs=mobs.filter(m=>!m.wild);if(targetLock?.wild)targetLock=null;}
 function spawnWild(spot){
- let spec=(spot.land?DESERT_SPECIES:SEA_SPECIES)[spot.type],key=(spot.land?"land-":"sea-")+spot.type,pool=seaModelPool.get(key)||[],model=pool.pop()||(spot.land?makeBeast(spot.type===0?0:spot.type===1?6:2,true,spec):makeSeaModel(spot.type));seaModelPool.set(key,pool);
- const y=Math.max(.25,flatY(spot.x,spot.z))+(spot.type===3?2.5:spot.type===0?.15:.2);
- const m={x:spot.x,z:spot.z,y,model,hp:spec.hp,maxHp:spec.hp,speed:spec.speed,attack:1.2,hit:0,stun:0,big:false,wild:true,land:!!spot.land,type:spot.type,spot,spec,aggro:false,seed:Math.random()*TAU};
+ let habitat=habitatOf(spot),spec=(habitat==='mainland'?LAND_SPECIES:spot.land?DESERT_SPECIES:SEA_SPECIES)[spot.type],key=modelPoolKey(spot),pool=seaModelPool.get(key)||[],model=pool.pop()||(habitat==='mainland'?makeMob3(spec.model):spot.land?makeBeast(spot.type===0?0:spot.type===1?6:2,true,spec):makeSeaModel(spot.type));seaModelPool.set(key,pool);
+ const y=Math.max(.25,flatY(spot.x,spot.z))+(habitat!=='mainland'&&spot.type===3?2.5:.15);
+ const m={x:spot.x,z:spot.z,y,model,hp:spec.hp,maxHp:spec.hp,speed:spec.speed,attack:1.2,hit:0,stun:0,big:false,wild:true,land:!!spot.land,habitat,type:spot.type,spot,spec,aggro:false,seed:Math.random()*TAU};
  model.object.position.set(m.x,m.y,m.z);scene.add(model.object);mobs.push(m);return m;
 }
 function syncSea(){
+ for(const [id,until] of seaRespawns)if(until<=time)seaRespawns.delete(id);
+ if(atMainland()){
+  if(!mainlandWasInside){clearWild();mainlandWasInside=true;seaWasInside=desertWasInside=false;}
+  for(const m of mobs.filter(m=>m.wild&&!m.dead&&dist(m,player)>48))dropWild(m);
+  mobs=mobs.filter(m=>!m.dead);const seen=new Set(mobs.filter(m=>m.wild).map(m=>m.spot.id)),limit=quality==='high'?7:5;
+  const candidates=mainlandSpotsNear(player,zones,travelNodes,height,world?.obstacles||[],42).filter(p=>!seen.has(p.id)&&(seaRespawns.get(p.id)||0)<=time).sort((a,b)=>Number(!!b.priority)-Number(!!a.priority)||dist(a,player)-dist(b,player));
+  for(const spot of candidates){if(seen.size>=limit)break;if(dist(spot,player)<7)continue;spawnWild(spot);seen.add(spot.id)}return;
+ }
+ if(mainlandWasInside){clearWild();mainlandWasInside=false;}
  if(atDesert()){
   if(!desertWasInside){clearWild();desertWasInside=true;seaWasInside=false;notify('天沙大陆 · 沙海妖兽与遗迹',2.2);}
   for(let m of mobs.filter(m=>m.wild&&!m.dead&&dist(m,player)>43))dropWild(m);
@@ -88,7 +102,7 @@ function updateWild(dt){
   if(!m.wild||m.dead||mode!=='explore')continue;
   m.hit=Math.max(0,m.hit-dt);m.stun=Math.max(0,m.stun-dt);m.attack=Math.max(0,m.attack-dt);
   let d=dist(m,player),home=dist(m,m.spot);
-  if(d<11||m.hit>0)m.aggro=true;
+  if(d<(m.habitat==='mainland'?8.5:11)||m.hit>0)m.aggro=true;
   if((d>25||home>27)&&m.aggro)m.aggro=false;
   let target=m.aggro?player:{x:m.spot.x+Math.sin(time*.27+m.seed)*3.5,z:m.spot.z+Math.cos(time*.27+m.seed)*3.5};
   let td=dist(m,target),speed=m.stun?0:m.speed*(m.aggro?1:.22)*(slow>0?.5:1)*(formation&&dist(m,formation)<formation.r?.38:1);
@@ -97,25 +111,36 @@ function updateWild(dt){
   // Prevent packs from occupying the same body volume during pursuit.
   for(let other of mobs){if(other===m||!other.wild||other.dead)continue;let dx=m.x-other.x,dz=m.z-other.z,dd=Math.hypot(dx,dz),gap=1.9+(m.type>=2?.35:0)+(other.type>=2?.35:0);if(dd<gap&&dd>.02){let push=Math.min(.6,(gap-dd)*dt*2.2);m.x=clamp(m.x+dx/dd*push,-WORLD,WORLD);m.z=clamp(m.z+dz/dd*push,-WORLD,WORLD);}}
   // Sea beasts can surface, leap and pursue flying cultivators vertically.
-  let h=Math.max(.25,flatY(m.x,m.z));let altitude=m.aggro&&fly?Math.min(flightAltitude,7.2):m.type===3?2.5:m.type===0?.15:.2;
+  let h=Math.max(.25,flatY(m.x,m.z));let altitude=m.aggro&&fly?Math.min(flightAltitude,7.2):m.habitat!=='mainland'&&m.type===3?2.5:.15;
   m.y+=(h+altitude-m.y)*Math.min(1,dt*4);
   m.model.object.position.set(m.x,m.y,m.z);m.model.object.rotation.y=Math.atan2(m.x-target.x,m.z-target.z);m.model.update(time+m.seed,speed,m.hit);
   if(m.aggro&&!travelAccess().ok&&d<m.spec.reach&&m.attack<=0&&Math.abs(player.y-m.y)<4&&!m.stun){
    m.attack=1.8+(m.type>=2?.5:0);let color=m.spec.accent;
    actualLightning(m,player,color);ringFX(player.x,player.z,1.2+m.type*.23,color,.55);
-   const enemyRank=m.spec.grade<=7?2:3,sc=clamp(1+(enemyRank-rank())*.22,.4,1.65);
+   const enemyRank=speciesRank(m.spec),sc=clamp(1+(enemyRank-rank())*.22,.4,1.65);
    hurt(m.spec.damage*sc,true);
   }
  }
  mobs=mobs.filter(m=>!m.dead);
 }
 function seaReward(m){
- const spec=m.spec;seaRespawns.set(m.spot.id,time+(spec.grade>=9?95:28));
+ if(m.dead||m.virtual||training||mode!=='explore')return;
+ const spec=m.spec;seaRespawns.set(m.spot.id,time+(spec.grade>=9?65:22));
  dropWild(m);killSparks(m);if(targetLock===m)targetLock=null;
- if(m.land)saveData.desertKills=(saveData.desertKills||0)+1;else saveData.seaKills=(saveData.seaKills||0)+1;saveData.totalKills++;
+ const key=m.habitat==='mainland'?'landKills':m.land?'desertKills':'seaKills';
+ saveData[key]=(saveData[key]||0)+1;saveData.totalKills=(saveData.totalKills||0)+1;
  saveData.seaCores[spec.grade]=(saveData.seaCores[spec.grade]||0)+1;saveData.ore+=spec.grade>=8?2:1;
- cultivationGain(5+spec.grade*1.3);player.hp=Math.min(hpMax(),player.hp+currentBuild.leech);
- persist();notify('猎杀 '+spec.grade+'级'+spec.name+' · 妖丹×1',2.5);effect('impact');
+ const oldHP=hpMax(),progress=completeWildCultivation(saveData,wildCultivationBase(spec,rank()),currentBuild.cult);
+ if(progress.major||progress.advanced){currentBuild=calcBuild(profile,rank());player.hp=Math.min(hpMax(),player.hp+Math.max(0,hpMax()-oldHP));}
+ if(progress.major&&progress.rankBefore>=2)saveData.geng=(saveData.geng||0)+1;
+ player.hp=Math.min(hpMax(),player.hp+currentBuild.leech);
+ let result='猎杀 '+wildName(spec)+' · 妖丹×1 · 修为 +'+progress.gained;
+ if(progress.major)result+=' · 大境界突破 '+realmName();
+ else if(progress.final)result+=' · 大乘圆满';
+ else if(progress.advanced)result+=' · 小境界突破 '+realmName();
+ lastWildGain={text:result,until:time+5};
+ if(progress.major||progress.final){ringFX(player.x,player.z,3.2,0xf4d18b,1.7);tone(850,.38,.035);}
+ persist();notify(result,3.3);effect('impact');refresh();
 }
 function travelAccess(){
  const unlocked=travelNodes.filter(a=>a.requiredRank<=rank());
@@ -156,12 +181,12 @@ function enterSea(which=0){
  const a=SEA_SECTORS[which]||SEA_SECTORS[0];level=Math.min(rank(),3);player.x=a.x;player.z=a.z+1.5;viewAnchorReady=false;
  player.dir=0;player.y=Math.max(.1,flatY(player.x,player.z));if(height(player.x,player.z)<.35){fly=true;wingFlying=canWing();if(wingFlying)ensureFlightWings();flightAltitude=wingFlying?7.2:4;}
  goal=null;setMode('explore');positionHero();if(camera){camera.position.set(player.x,player.y+5,player.z+13);camera.lookAt(player.x,player.y+1,player.z-2)}
- saveData.region=level;saveData.last={x:player.x,z:player.z};saveData.lastArrayId='sea-'+which;persist();world?.update?.(time,level,'explore',player);seaWasInside=true;desertWasInside=false;seaSpawnTick=0;syncSea();refresh();notify('外星海 · '+a.name+' · 妖兽狩猎',2.3);
+ saveData.region=level;saveData.last={x:player.x,z:player.z};saveData.lastArrayId='sea-'+which;persist();world?.update?.(time,level,'explore',player);seaWasInside=true;desertWasInside=false;mainlandWasInside=false;seaSpawnTick=0;syncSea();refresh();notify('外星海 · '+a.name+' · 妖兽狩猎',2.3);
 }
 function enterDesert(i=0){
  const s=DESERT_SITES[i];if(!s)return;
  const a=desertArray(s,i);clearWild();clearCastingVisuals();resetFlight();for(let f of fx)remove(f.o);fx=[];for(let z of zonesFX){remove(z.o);remove(z.inner)}zonesFX=[];
- seaWasInside=false;desertWasInside=false;player.x=a.x;player.z=a.z+1.5;player.y=flatY(player.x,player.z);player.dir=0;goal=null;viewAnchorReady=false;setMode('explore');world?.update?.(time,level,'explore',player);positionHero();
+ seaWasInside=false;desertWasInside=false;mainlandWasInside=false;player.x=a.x;player.z=a.z+1.5;player.y=flatY(player.x,player.z);player.dir=0;goal=null;viewAnchorReady=false;setMode('explore');world?.update?.(time,level,'explore',player);positionHero();
  if(camera){camera.position.set(player.x,player.y+5,player.z+12);camera.lookAt(player.x,player.y+1.2,player.z-2)}
  saveData.last={x:player.x,z:player.z};saveData.lastArrayId=a.id;saveData.waypoint=null;persist();seaSpawnTick=0;syncSea();refresh();notify('抵达 天沙大陆 · '+s.name,2.5);
 }
@@ -182,6 +207,7 @@ function seaMenu(){
 function loseSea(){
  clearWild();clearCastingVisuals();resetFlight();let n=closestArray(travelNodes.filter(a=>a.kind==='sea'),player);enterSea(n?.index??0);setMode('explore');player.hp=hpMax();notify('外星海遭遇强敌 · 已撤回最近安全传送阵，修为与妖丹保留',4);refresh();
 }
+function loseMainland(){clearWild();clearCastingVisuals();resetFlight();const a=closestArray(travelNodes.filter(n=>n.kind==='zone'&&n.requiredRank<=rank()),player);teleport(a?.index??0,{arriveAtArray:true});setMode('explore');player.hp=hpMax();invul=3;notify('野外战败 · 已撤回最近已解锁的陆上传送阵，修为与背包保留',4);refresh();}
 // level is the arena/region index. Rank and substage are the persistent cultivation state.
 const rank=()=>training?3:saveData.unlocked, minor=()=>training?5:saveData.substage;
 const realmName=()=>realms[rank()]+SUBSTAGES[minor()];
@@ -320,7 +346,7 @@ const C01=n=>Math.min(1,Math.max(0,n));
 function startScreen(){viewAnchorReady=false;camPitch=VIEW_LIMITS.defaultPitch;camDist=VIEW_LIMITS.defaultZoom;
  setMode('title');$('hud').hidden=true;
  const continueLabel=profile?'继续仙途':'初踏仙途',saveInfo=profile?getBy(HEROES,profile.hero).name+' · '+realmName():'新道友 · 随机测灵根';
- modal('<div class="launch-brand"><span class="launch-seal">道</span><span>独立三维修仙世界</span></div><div class="launch-copy"><p class="launch-kicker">山河浩渺 · 仙途无涯</p><h1>一念登仙</h1><div class="launch-sub">山 海 问 道</div><div class="launch-divider"></div><p class="launch-desc">执剑入山海，以一念问长生。</p></div><div class="launch-actions"><button id="startGame" class="launch-play"><span><b>'+continueLabel+'</b><small>'+saveInfo+'</small></span><i>入世</i></button><div class="launch-options"><button id="training"><span>剑</span><b>试剑秘境</b><small>韩立 · 72柄飞剑</small></button><button id="wikiBtn"><span>卷</span><b>山海图鉴</b><small>角色和法宝3D检视</small></button>'+(profile?'<button id="setupAgain"><span>轮</span><b>轮回重修</b><small>需二次确认</small></button>':'')+'</div></div><div class="launch-footer"><span>13 位修士 · 八大境界 · 自由探索</span><span>'+ (renderer?.isSoftware?'兼容 3D 模式':'WebGL 实时渲染')+' · V26 · 非官方同人</span></div>');
+ modal('<div class="launch-brand"><span class="launch-seal">道</span><span>独立三维修仙世界</span></div><div class="launch-copy"><p class="launch-kicker">山河浩渺 · 仙途无涯</p><h1>一念登仙</h1><div class="launch-sub">山 海 问 道</div><div class="launch-divider"></div><p class="launch-desc">执剑入山海，以一念问长生。</p></div><div class="launch-actions"><button id="startGame" class="launch-play"><span><b>'+continueLabel+'</b><small>'+saveInfo+'</small></span><i>入世</i></button><div class="launch-options"><button id="training"><span>剑</span><b>试剑秘境</b><small>韩立 · 72柄飞剑</small></button><button id="wikiBtn"><span>卷</span><b>山海图鉴</b><small>角色和法宝3D检视</small></button>'+(profile?'<button id="setupAgain"><span>轮</span><b>轮回重修</b><small>需二次确认</small></button>':'')+'</div></div><div class="launch-footer"><span>13 位修士 · 八大境界 · 自由探索</span><span>'+ (renderer?.isSoftware?'兼容 3D 模式':'WebGL 实时渲染')+' · V27 · 非官方同人</span></div>');
  $('modal').classList.add('title-screen');$('panel').classList.add('launch-panel');
  bind('startGame',()=>{safeAudio();if(profile)enterWorld(true);else setup(0)});bind('setupAgain',()=>confirmReset());bind('wikiBtn',()=>wikiMenu(true));bind('training',trainingStart);
 }
@@ -331,7 +357,7 @@ function setup(n){setMode('setup');$('hud').hidden=true;if(n===0){let q=draft.ro
 }
 function resetLife(){
  clearTrial();seaRespawns.clear();training=false;trainingBefore=null;
- saveData=freshSave(saveData.opts);pendingTravel=null;profile=null;level=0;draft={root:null,hero:'han',sect:'huang',method:'wuxing'};
+ saveData=freshSave(saveData.opts);lastWildGain=null;pendingTravel=null;profile=null;level=0;draft={root:null,hero:'han',sect:'huang',method:'wuxing'};
  priorMode='explore';currentBuild=calcBuild(defaultProfile,0);mana=100;attackCD=sk1CD=sk2CD=dashCD=thunderCD=arrayCD=invul=shield=slow=attackAnim=screenShake=trialTime=clockTick=0;bossRage=0;fly=false;targetLock=null;activeGoal=false;
  player.x=saveData.last.x;player.z=saveData.last.z;player.y=height(player.x,player.z);player.dir=0;player.hp=hpMax();
  for(const n of resourceNodes){if(n.used){n.used=false;scene.add(n.g,n.s)}}
@@ -348,7 +374,7 @@ function cultivationMenu(){
  stopForOverlay();
  const ready=readyForBreakthrough(saveData), done=saveData.ascended;
  const stageList=SUBSTAGES.map((name,i)=>'<div class="realm-step '+(i===minor()?'current':i<minor()?'past':'')+'"><b>'+realms[rank()]+name+'</b><span>'+(i<minor()?'已达成':i===minor()?'当前':'未达成')+'</span></div>').join('');
- modal('<div class="tag">静室 · 吐纳天地灵气</div><h2>'+realmName()+'</h2><div class="realm-meter"><i style="width:'+xpPercent()+'%"></i></div><p>修为 '+saveData.cultivationXP+' / '+xpNeed()+' · 灵根与功法效率 '+currentBuild.cult.toFixed(2)+'×<br>'+(done?'大乘圆满 · 登仙幻境已通过':ready?'修为圆满，挑战本境妖王即可突破大境界。':'累积修为可突破小境界；斩妖试炼、采集与吐纳均可获得。')+'</p><div class="realm-list">'+stageList+'</div><button id="meditate" class="primary" '+(ready||done?'disabled':'')+'>闭关吐纳 · 3秒</button><button id="realmTrial" class="secondary">'+(ready?'前往本境渡劫':'前往本境试炼')+'</button><button id="back" class="secondary">返回道途</button>');
+ modal('<div class="tag">静室 · 吐纳天地灵气</div><h2>'+realmName()+'</h2><div class="realm-meter"><i style="width:'+xpPercent()+'%"></i></div><p>修为 '+saveData.cultivationXP+' / '+xpNeed()+' · 灵根与功法效率 '+currentBuild.cult.toFixed(2)+'×<br>'+(done?'大乘圆满 · 修行已达顶峰':ready?'修为圆满，野外击杀妖兽或挑战本境妖王即可突破大境界。':'野外猎妖可获得修为、突破全部大小境界；试炼、采集和吐纳仍可修炼。')+'</p><div class="realm-list">'+stageList+'</div><button id="meditate" class="primary" '+(ready||done?'disabled':'')+'>闭关吐纳 · 3秒</button><button id="realmTrial" class="secondary">'+(ready?'前往本境渡劫':'前往本境试炼')+'</button><button id="back" class="secondary">返回道途</button>');
  bind('meditate',()=>{let b=$('meditate'),timeLeft=3;b.disabled=true;b.textContent='吐纳中 · 3秒';let timer=setInterval(()=>{if($('meditate')!==b||mode!=='pause'){clearInterval(timer);return}timeLeft--;if(timeLeft>0){b.textContent='吐纳中 · '+timeLeft+'秒';return}clearInterval(timer);cultivationGain(14+rank()*4);cultivationMenu();},1000)});
  bind('realmTrial',()=>guideToTrial(rank()));bind('back',profileMenu);
 }
@@ -382,15 +408,15 @@ function bagItems(){
   {id:'pills',name:'回元丹',qty:saveData.pills||0,unit:'颗',rarity:'purple',grade:'三品 · 恢复丹药',desc:'服用后恢复生命上限的35%。满血时不会消耗。',source:'灵草炼制、试炼奖励'},
   {id:'geng',name:'庚精',qty:saveData.geng||0,unit:'份',rarity:'gold',grade:'珍品 · 炼器材料',desc:'祭炼青竹蜂云剑所需的珍稀金属性材料，增强大庚剑阵。',source:'结丹及以上秘境试炼'},
   {id:'sword',name:'青竹蜂云剑',qty:isHan()&&rank()>=2?bladeTier():saveData.forged||0,unit:'柄',rarity:'gold',grade:'本命法宝 · 剑修',desc:'韩立的本命成套飞剑。结丹修习十二剑，元婴后可祭炼三十六剑，进阶后七十二剑。当前已祭炼 '+(saveData.forged||0)+' 柄。',source:'结丹解锁 · 庚精祭炼'},
-  ...SEA_SPECIES.map((a,i)=>({id:'core'+a.grade,name:a.grade+'级妖丹',qty:coreCounts[a.grade]||0,unit:'枚',rarity:['blue','purple','purple','gold','red'][i],grade:a.grade+'级 · '+a.name,desc:'击败外星海'+a.grade+'级'+a.name+'后掉落的妖丹，可作为猎妖战利品收藏。',source:'外星海 · '+a.name}))
+  ...[...new Map([...LAND_SPECIES,...DESERT_SPECIES,...SEA_SPECIES].map(a=>[a.grade,a])).values()].sort((a,b)=>a.grade-b.grade).map(a=>({id:'core'+a.grade,name:(a.grade>10?realms[speciesRank(a)]:a.grade+'级')+'妖丹',qty:coreCounts[a.grade]||0,unit:'枚',rarity:a.grade<=4?'green':a.grade<=7?'blue':a.grade<=9?'purple':a.grade<=12?'gold':'red',grade:wildName(a),desc:'野外猎妖掉落的真实战利品；高阶妖丹等级为游戏平衡。',source:'大世界妖兽 · '+a.name}))
  ];
 }
-function itemPic(item,cls=''){return '<img class="'+cls+'" src="art/items/'+item.id+'.png" alt="'+item.name+'" decoding="async" draggable="false">'}
+function itemPic(item,cls=''){return '<img class="'+cls+'" src="art/items/'+(item.id.startsWith('core')?'core'+clamp(+item.id.slice(4),6,10):item.id)+'.png" alt="'+item.name+'" decoding="async" draggable="false">'}
 function inventoryMenu(selected){
  if(training){notify('试剑演练不使用正式道具');return;}stopForOverlay();
  const items=bagItems();if(typeof selected==='string'&&items.some(i=>i.id===selected))bagSelection=selected;const item=items.find(i=>i.id===bagSelection)||items[0];
  const owned=items.filter(i=>i.qty>0).length,cores=Object.values(saveData.seaCores||{}).reduce((a,b)=>a+b,0),full=player.hp>=hpMax()-.01;
- modal('<div class="bag-head"><div><div class="tag">储物袋 · 乾坤纳物</div><h2>我的背包</h2></div><div class="bag-summary">已持有 '+owned+'/'+items.length+' 类<br><small>妖丹 '+cores+' 枚 · 猎杀 '+(saveData.seaKills||0)+' 只</small></div></div><div class="bag-layout"><div class="bag-grid" aria-label="背包物品格">'+items.map(a=>'<button class="bag-card '+(a.id===item.id?'bag-selected ':'')+(!a.qty?'bag-empty':'')+'" data-item="'+a.id+'" data-rarity="'+a.rarity+'" aria-label="'+a.name+'，持有'+a.qty+a.unit+'"><div class="bag-art">'+itemPic(a)+'<span class="bag-count">'+a.qty+'</span></div><b>'+a.name+'</b></button>').join('')+'</div><section class="bag-detail" data-rarity="'+item.rarity+'"><div class="bag-detail-head">'+itemPic(item,'bag-detail-image')+'<div><h3>'+item.name+'</h3><small>'+item.grade+'</small><strong>持有 '+item.qty+' '+item.unit+'</strong></div></div><p>'+item.desc+'</p><div class="bag-origin">获得途径：'+item.source+'</div><button id="item3d" class="secondary bag-3d-btn">旋转检视 · 真实3D模型</button><div class="bag-actions"><button id="craft" class="secondary" '+(saveData.herbs<3?'disabled':'')+'>炼丹（3灵草）</button><button id="drink" class="secondary" '+(saveData.pills<1||full?'disabled':'')+'>'+(full?'生命已满':'服用回元丹')+'</button><button id="forge" class="secondary">祭炼飞剑</button></div></section></div><button id="back" class="bag-back primary">返回仙途</button>',true);
+ modal('<div class="bag-head"><div><div class="tag">储物袋 · 乾坤纳物</div><h2>我的背包</h2></div><div class="bag-summary">已持有 '+owned+'/'+items.length+' 类<br><small>妖丹 '+cores+' 枚 · 猎杀 '+((saveData.seaKills||0)+(saveData.desertKills||0)+(saveData.landKills||0))+' 只</small></div></div><div class="bag-layout"><div class="bag-grid" aria-label="背包物品格">'+items.map(a=>'<button class="bag-card '+(a.id===item.id?'bag-selected ':'')+(!a.qty?'bag-empty':'')+'" data-item="'+a.id+'" data-rarity="'+a.rarity+'" aria-label="'+a.name+'，持有'+a.qty+a.unit+'"><div class="bag-art">'+itemPic(a)+'<span class="bag-count">'+a.qty+'</span></div><b>'+a.name+'</b></button>').join('')+'</div><section class="bag-detail" data-rarity="'+item.rarity+'"><div class="bag-detail-head">'+itemPic(item,'bag-detail-image')+'<div><h3>'+item.name+'</h3><small>'+item.grade+'</small><strong>持有 '+item.qty+' '+item.unit+'</strong></div></div><p>'+item.desc+'</p><div class="bag-origin">获得途径：'+item.source+'</div><button id="item3d" class="secondary bag-3d-btn">旋转检视 · 真实3D模型</button><div class="bag-actions"><button id="craft" class="secondary" '+(saveData.herbs<3?'disabled':'')+'>炼丹（3灵草）</button><button id="drink" class="secondary" '+(saveData.pills<1||full?'disabled':'')+'>'+(full?'生命已满':'服用回元丹')+'</button><button id="forge" class="secondary">祭炼飞剑</button></div></section></div><button id="back" class="bag-back primary">返回仙途</button>',true);
  $('panel').classList.add('bag-panel');
  selectButtons('[data-item]',a=>inventoryMenu(a.item));bind('item3d',()=>inspectModel('item',item.id,false,true));bind('forge',forgeMenu);
  bind('craft',()=>{if(saveData.herbs>=3){saveData.herbs-=3;saveData.pills++;persist();effect('shield');inventoryMenu('pills');notify('炼制成功 · 回元丹×1',1.5)}});
@@ -409,7 +435,7 @@ function wikiMenu(fromTitle=false){if(!fromTitle)stopForOverlay();modal('<div cl
 function settingsMenu(){stopForOverlay();modal('<div class="tag">画面 · 音效 · 操作</div><h2>游戏设置</h2><div class="choices" style="grid-template-columns:repeat(2,1fr)"><button id="qualityHigh" class="'+(quality==='high'?'selected':'')+'"><strong>高画质</strong><small>高清分辨率、动态阴影</small></button><button id="qualityLow" class="'+(quality==='low'?'selected':'')+'"><strong>流畅模式</strong><small>减少像素与关闭阴影</small></button></div><button id="toggleMusic" class="secondary">背景音乐：'+(saveData.opts.music?'开启':'关闭')+'</button><button id="toggleSfx" class="secondary">技能音效：'+(saveData.opts.sfx!==false?'开启':'关闭')+'</button><button id="hidePC" class="secondary">电脑技能栏：'+(saveData.opts.pcHideSkills?'隐藏':'显示')+'</button><button id="keyConfig" class="secondary">电脑键位调整</button><button id="touchConfig" class="secondary">手机技能自由布局</button><div class="camera-settings"><label for="viewSensitivity">视角灵敏度 <output id="viewSensitivityValue">'+Math.round(sensitivity(saveData.opts.cameraSensitivity)*100)+'%</output></label><input id="viewSensitivity" type="range" min="55" max="190" step="5" value="'+Math.round(sensitivity(saveData.opts.cameraSensitivity)*100)+'"><small>手机右半屏：滑动环绕、双指缩放；电脑：鼠标拖动、滚轮缩放。</small><button id="resetView" class="secondary">镜头恢复默认</button></div><button id="wiki" class="secondary">山海志 · 百科图鉴</button><button id="back" class="primary">返回</button><button id="home" class="secondary">返回标题（结束当前试炼）</button>');bind('qualityHigh',()=>{applyQuality('high');settingsMenu()});bind('qualityLow',()=>{applyQuality('low');settingsMenu()});bind('toggleMusic',()=>{toggleMusic();settingsMenu()});bind('toggleSfx',()=>{saveData.opts.sfx=saveData.opts.sfx===false;persist();if(saveData.opts.sfx)effect('shield');settingsMenu()});bind('hidePC',controlUI.flipDesktop);bind('keyConfig',controlUI.keyMenu);bind('touchConfig',controlUI.startTouch);$('viewSensitivity').oninput=e=>{$('viewSensitivityValue').textContent=e.target.value+'%';saveData.opts.cameraSensitivity=+e.target.value/100;persistPreferences()};bind('resetView',()=>{saveData.opts.cameraSensitivity=1;persistPreferences();resetCameraView();settingsMenu()});bind('wiki',()=>wikiMenu(false));bind('back',goBack);bind('home',()=>{if(training)leaveTraining();else{clearTrial();startScreen()}})}
 function applyQuality(v){quality=v;saveData.opts.quality=v;renderer.setPixelRatio(v==='high'?Math.min(devicePixelRatio,1.65):1);renderer.shadowMap.enabled=v==='high';scene.traverse(o=>{if(o.isDirectionalLight&&o.shadow)o.shadow.needsUpdate=true});persist();resize()}
 function toggleMusic(){saveData.opts.music=!saveData.opts.music;$('music').textContent=saveData.opts.music?'♫':'×';if(saveData.opts.music)safeAudio();else $('bgm').pause();persist()}
-function teleport(i,{arriveAtArray=false}={}){clearWild();seaWasInside=false;resetFlight();clearCastingVisuals();for(let z of zonesFX){remove(z.o);remove(z.inner)}zonesFX=[];for(let f of fx)remove(f.o);fx=[];level=i;const z=zones[i],a=zoneArray(z,i);player.x=arriveAtArray?a.x:z.x;player.z=arriveAtArray?a.z+1.5:z.z+4;player.y=height(player.x,player.z);player.dir=0;goal=null;fly=false;viewAnchorReady=false;qi=kills=0;player.hp=hpMax();world?.update?.(time,level,'explore',player);positionHero();if(camera){camera.position.set(player.x,player.y+4.8,player.z+10);camera.lookAt(player.x,player.y+1.2,player.z-1.4)}if(!training){saveData.region=level;saveData.last={x:player.x,z:player.z};persist()}}
+function teleport(i,{arriveAtArray=false}={}){clearWild();seaWasInside=desertWasInside=mainlandWasInside=false;resetFlight();clearCastingVisuals();for(let z of zonesFX){remove(z.o);remove(z.inner)}zonesFX=[];for(let f of fx)remove(f.o);fx=[];level=i;const z=zones[i],a=zoneArray(z,i);player.x=arriveAtArray?a.x:z.x;player.z=arriveAtArray?a.z+1.5:z.z+4;player.y=height(player.x,player.z);player.dir=0;goal=null;fly=false;viewAnchorReady=false;qi=kills=0;player.hp=hpMax();world?.update?.(time,level,'explore',player);positionHero();if(camera){camera.position.set(player.x,player.y+4.8,player.z+10);camera.lookAt(player.x,player.y+1.2,player.z-1.4)}if(!training){saveData.region=level;saveData.last={x:player.x,z:player.z};persist()}}
 function flatY(x,z){let y=height(x,z);for(const q of zones)if(Math.hypot(x-q.x,z-q.z)<(q===zones[0]?8.65:7.3))y=Math.max(y,q.y+.24);return y}
 function positionHero(){
  player.y=Math.max(.1,flatY(player.x,player.z))+flightAltitude;
@@ -439,8 +465,8 @@ function startTrial(){
 function startBoss(){phase='boss';boss=spawner(true);boss.hp=boss.maxHp=(22+level*8.7)*(profile.root.id==='heaven'&&level<2?.74:1);player.hp=Math.min(hpMax(),player.hp+14);stormCD=1.5;notify(BOSSES[level].name+' · 幻影现身',1.8);ringFX(boss.x,boss.z,5,0xffba8a,1.1);effect('impact')}
 function killMob(m){if(m.dead)return;if(m.wild){seaReward(m);return}m.dead=true;scene.remove(m.model.object);killSparks(m);kills++;if(!training){saveData.totalKills++;if(!m.big)cultivationGain(Math.max(.25,1-(rank()-level)*.14));}player.hp=Math.min(hpMax(),player.hp+currentBuild.leech);if(!m.big&&mode==='trial'&&phase==='gather')orb(m.x,m.z,1.2);if(m.big&&mode==='trial'){boss=null;winTrial()}}
 function killSparks(m){let h=currentBuild.hero;ringFX(m.x,m.z,1.5,h.color,.5);sparks(m.x,m.y+.5,m.z,h.color,15)}
-function hurtMob(m,d,stun=0){if(m.dead||m.virtual)return;let power=m.wild?clamp(1+(rank()-(m.spec.grade<=7?2:3))*.20,.48,1.65):1;m.hp-=d*power*(1+rank()*.035+minor()*.045);if(m.wild)m.aggro=true;m.hit=.22;m.stun=Math.max(m.stun,stun);sparks(m.x,m.y+.65,m.z,currentBuild.hero.color,6);if(m.hp<=0)killMob(m)}
-function hurt(dmg,wild=false){if(invul>0||(mode!=='trial'&&!(wild&&mode==='explore'&&wildArea())))return;player.hp=Math.max(training?45:0,player.hp-dmg*currentBuild.resist*(shield>0?.48:1)*(bloodEscapeActive?BLOOD_ESCAPE.damageMultiplier:1));invul=.65;screenShake=.22;$('damageFlash').classList.add('on');setTimeout(()=>$('damageFlash').classList.remove('on'),150);effect('impact');if(player.hp<=0){if(wild){if(atDesert())loseDesert();else loseSea()}else loseTrial()}}
+function hurtMob(m,d,stun=0){if(m.dead||m.virtual)return;let power=m.wild?clamp(1+(rank()-speciesRank(m.spec))*.20,.48,1.65):1;m.hp-=d*power*(1+rank()*.035+minor()*.045);if(m.wild)m.aggro=true;m.hit=.22;m.stun=Math.max(m.stun,stun);sparks(m.x,m.y+.65,m.z,currentBuild.hero.color,6);if(m.hp<=0)killMob(m)}
+function hurt(dmg,wild=false){if(invul>0||(mode!=='trial'&&!(wild&&mode==='explore'&&wildArea())))return;player.hp=Math.max(training?45:0,player.hp-dmg*currentBuild.resist*(shield>0?.48:1)*(bloodEscapeActive?BLOOD_ESCAPE.damageMultiplier:1));invul=.65;screenShake=.22;$('damageFlash').classList.add('on');setTimeout(()=>$('damageFlash').classList.remove('on'),150);effect('impact');if(player.hp<=0){if(wild){if(atDesert())loseDesert();else if(atSea())loseSea();else loseMainland()}else loseTrial()}}
 function heal(n){player.hp=Math.min(hpMax(),player.hp+n)}
 function nearest(max=7){let best=null,d=max;for(let m of mobs){const v=dist(m,player);if(!m.dead&&v<d){best=m;d=v}}return best}
 function aimEnemy(m){if(m)player.dir=Math.atan2(player.x-m.x,player.z-m.z)}
@@ -482,7 +508,7 @@ function useSkill2(){if(!active()||sk2CD>0)return;const h=currentBuild.hero,dam=
  if(!isHan())ringFX(player.x,player.z,range,h.color,1.0);sparks(player.x,player.y+1,player.z,h.color,40);screenShake=.14;notify((isHan()&&rank()<2?'剑影分光':h.skill2)+'！',1.8);effect(isHan()?'volley':({chain:'thunder',freeze:'ice',pets:'swarm',quake:'body',blood:'burst',songblade:'songblade'})[h.attack]||h.attack);refresh();}
 function lightning(x,z,r=1.8){let ring=addRing(x,z,r,0xff735f,.93);let g=new T.CircleGeometry(r,56);g.rotateX(-Math.PI/2);let disk=new T.Mesh(g,new T.MeshBasicMaterial({color:0xdb483e,transparent:true,opacity:.24,depthWrite:false}));disk.position.set(x,flatY(x,z)+.05,z);scene.add(disk);hazards.push({x,z,r,ring,disk,t:Math.max(.68,1.32-level*.055),life:.45,hit:false})}
 function hitLightning(h){ringFX(h.x,h.z,h.r*1.4,0xffdea0,.42);sparks(h.x,flatY(h.x,h.z)+.8,h.z,0xffdfa3,30);let p=[new T.Vector3(h.x+rng(-.8,.8),flatY(h.x,h.z)+14,h.z+rng(-.8,.8)), new T.Vector3(h.x+.2,flatY(h.x,h.z)+9,h.z-.25),new T.Vector3(h.x-.4,flatY(h.x,h.z)+6,h.z+.33),new T.Vector3(h.x+.35,flatY(h.x,h.z)+3,h.z-.1),new T.Vector3(h.x,flatY(h.x,h.z),h.z)];let g=new T.BufferGeometry().setFromPoints(p),o=new T.Line(g,new T.LineBasicMaterial({color:0xffedab,transparent:true,opacity:1,blending:T.AdditiveBlending}));scene.add(o);fx.push({o,kind:'beam',l:.25,ttl:.25});if(dist(h,player)<h.r+.27)hurt(15+level*1.5);effect('thunder')}
-function clearTrial(){clearWild();seaWasInside=false;resetFlight();clearExtras();for(let o of orbs){remove(o.o);remove(o.s)}orbs=[];for(let m of mobs)scene.remove(m.model.object);mobs=[];for(let h of hazards){remove(h.ring);remove(h.disk)}hazards=[];for(let o of zonesFX){remove(o.o);remove(o.inner)}zonesFX=[];for(let f of fx)remove(f.o);fx=[];boss=null;qi=kills=0;phase='gather';}
+function clearTrial(){clearWild();seaWasInside=desertWasInside=mainlandWasInside=false;resetFlight();clearExtras();for(let o of orbs){remove(o.o);remove(o.s)}orbs=[];for(let m of mobs)scene.remove(m.model.object);mobs=[];for(let h of hazards){remove(h.ring);remove(h.disk)}hazards=[];for(let o of zonesFX){remove(o.o);remove(o.inner)}zonesFX=[];for(let f of fx)remove(f.o);fx=[];boss=null;qi=kills=0;phase='gather';}
 function winTrial(){if(mode!=='trial')return;if(training){clearTrial();setMode('win');modal('<div class="tag">试剑秘境</div><h2>剑阵演练完成</h2><p>真实三维飞剑已完成实战演练，本次不影响你的正式境界或资源。</p><button id="back" class="primary">返回主界面</button><button id="retry" class="secondary">继续演练</button>');bind('back',leaveTraining);bind('retry',()=>{leaveTraining();trainingStart()});return;}const i=level,before=realmName(),progress=completeCultivationTrial(saveData,i,currentBuild.cult);if(i>=2)saveData.geng=(saveData.geng||0)+1;saveData.best[i]=Math.min(saveData.best[i]??999999,Math.floor(trialTime));saveData.pills++;saveData.herbs+=2;saveData.ore+=1;saveData.region=i;saveData.last={x:player.x,z:player.z};persist();
 let ti=Math.floor(trialTime),ky=kills;clearTrial();setMode('win');tone(760,.5,.04);
 let title=progress.final?'一念登仙':progress.major?'大境界突破 · '+realmName():progress.advanced?'小境界突破 · '+realmName():'试炼凯旋';
@@ -552,7 +578,8 @@ function paintCooldown(id,cd,key,{locked=false,lockText='',cost=0,blocked=false}
  e.setAttribute?.('aria-label',name+(locked?' '+lockText:cooling?' 冷却 '+label+'秒':mana<cost?' 真元不足':''));
 }
 function refresh(){controlUI.applyHUD();applyQuestDrawer();if(!profile)return;const K=controlUI.keyText;const hint=$('keyhint');if(hint)hint.textContent=[K('up'),K('left'),K('down'),K('right')].join('/')+' 移动 · '+K('attack')+'/'+K('skill1')+'/'+K('skill2')+' 斗法 · '+K('fly')+'御剑 · '+K('wingFly')+'风雷飞行 · '+K('thunder')+'神雷 · '+K('array')+'剑阵 · '+K('lockTarget')+'锁敌 · Esc设置';$('interact').querySelector('small').textContent=K('interact');$('fly').querySelector('small').textContent=K('fly');$('lockTarget').querySelector('small').textContent=K('lockTarget');$('sect').textContent=currentBuild.sect.name+' · '+realmName();$('hpBar').style.width=clamp(player.hp/hpMax()*100,0,100)+'%';$('hpLabel').textContent=Math.ceil(player.hp)+'/'+hpMax();$('qiBar').style.width=mana+'%';$('qiLabel').textContent='真元 '+Math.floor(mana)+'/100';$('cultBar').style.width=xpPercent()+'%';$('cultLabel').textContent=training?'演练修为':('修为 '+xpPercent()+'%');let q=zones[level],d=dist(q,player);$('regionName').textContent=atSea()?'外星海 · 妖兽海域':atDesert()?'天沙大陆 · '+closestDesertSite(player).name:geographicName(player.x,player.z);$('compass').textContent=['北','东北','东','东南','南','西南','西','西北'][Math.round(((-camYaw%TAU+TAU)%TAU)/TAU*8)%8]+' · '+String(Math.round(((-camYaw%TAU+TAU)%TAU)/TAU*360)).padStart(3,'0')+'°';$('mapDist').textContent=mode==='explore'&&saveData.waypoint?'导航 '+distanceText(dist(player,saveData.waypoint)):wildArea()&&mode==='explore'?'妖兽 '+mobs.filter(m=>m.wild&&!m.dead&&dist(m,player)<34).length+'只':(mode==='trial'?'试炼中':wingFlying?'风雷飞行 · '+distanceText(d):fly?'御剑飞行 · '+distanceText(d):'问道台 '+distanceText(d));$('realmStage').textContent=atSea()?'猎妖海域':atDesert()?'天沙探索':'区域 '+String(level+1).padStart(2,'0')+' / 08';
- if(mode==='trial'){$('questTitle').textContent=phase==='gather'?'清剿 · 凝聚灵气':'击败'+BOSSES[level].name;$('questText').textContent=phase==='gather'?'聚灵 '+Math.floor(qi)+'/'+goalQi()+' · 斩妖 '+Math.min(kills,3+level)+'/'+(3+level):(bossRage===2?'规避暴走术式 · 反击':'躲避预警阵圈 · 锁定弱点斗法');$('questAction').textContent='试炼进行中';$('questAction').disabled=true;$('questExtra').textContent='击杀 '+kills+' · '+Math.floor(trialTime)+'秒';$('questProgress').style.width=(phase==='gather'?qi/goalQi()*100:boss?(1-boss.hp/boss.maxHp)*100:100)+'%'}else if(atSea()){$('questTitle').textContent='外星海 · 猎妖';$('questText').textContent='遭遇妖兽即可自由斗法；高阶妖修危险，遁走可脱离。';$('questAction').disabled=false;$('questAction').textContent='妖兽海图';$('questExtra').textContent='已猎杀 '+(saveData.seaKills||0)+'只 · 按等级取得妖丹';$('questProgress').style.width=xpPercent()+'%';}else if(atDesert()){$('questTitle').textContent='天沙大陆 · '+closestDesertSite(player).name;$('questText').textContent='采集灵草、灵矿，猎杀沙妖；远行须进入传送阵。';$('questAction').disabled=false;$('questAction').textContent='天沙舆图';$('questExtra').textContent='已猎杀 '+(saveData.desertKills||0)+'只 · 4处大陆传送阵';$('questProgress').style.width=xpPercent()+'%';}else{$('questTitle').textContent=realms[level]+'试炼台';$('questText').textContent=story[level];$('questAction').disabled=false;$('questAction').textContent=d<9&&!fly?'开启试炼':'追踪问道台';$('questExtra').textContent=saveData.ascended?'大乘圆满 · 自由探索':readyForBreakthrough(saveData)?'修为圆满 · 挑战'+realms[rank()]+'妖王渡劫':'修为 '+saveData.cultivationXP+'/'+xpNeed()+' · 道途可修炼';$('questProgress').style.width=xpPercent()+'%'}
+ if(mode==='trial'){$('questTitle').textContent=phase==='gather'?'清剿 · 凝聚灵气':'击败'+BOSSES[level].name;$('questText').textContent=phase==='gather'?'聚灵 '+Math.floor(qi)+'/'+goalQi()+' · 斩妖 '+Math.min(kills,3+level)+'/'+(3+level):(bossRage===2?'规避暴走术式 · 反击':'躲避预警阵圈 · 锁定弱点斗法');$('questAction').textContent='试炼进行中';$('questAction').disabled=true;$('questExtra').textContent='击杀 '+kills+' · '+Math.floor(trialTime)+'秒';$('questProgress').style.width=(phase==='gather'?qi/goalQi()*100:boss?(1-boss.hp/boss.maxHp)*100:100)+'%'}else if(atSea()){$('questTitle').textContent='外星海 · 猎妖';$('questText').textContent='猎杀妖兽可获得修为与境界突破；高阶妖修危险，遁走可脱离。';$('questAction').disabled=false;$('questAction').textContent='妖兽海图';$('questExtra').textContent='已猎杀 '+(saveData.seaKills||0)+'只 · 按等级取得妖丹';$('questProgress').style.width=xpPercent()+'%';}else if(atDesert()){$('questTitle').textContent='天沙大陆 · '+closestDesertSite(player).name;$('questText').textContent='猎杀沙妖、采集资源均得修为；远行须进入传送阵。';$('questAction').disabled=false;$('questAction').textContent='天沙舆图';$('questExtra').textContent='已猎杀 '+(saveData.desertKills||0)+'只 · 4处大陆传送阵';$('questProgress').style.width=xpPercent()+'%';}else{$('questTitle').textContent=realms[level]+'试炼台';$('questText').textContent='野外猎妖增长修为，累积可突破大小境界。'+story[level];$('questAction').disabled=false;$('questAction').textContent=d<9&&!fly?'开启试炼':'追踪问道台';$('questExtra').textContent=saveData.ascended?'大乘圆满 · 自由探索':readyForBreakthrough(saveData)?'修为圆满 · 野外猎妖或本境试炼突破':'修为 '+saveData.cultivationXP+'/'+xpNeed()+' · 道途可修炼';$('questProgress').style.width=xpPercent()+'%'}
+ if(mode==='explore'&&lastWildGain&&time<lastWildGain.until)$('questExtra').textContent=lastWildGain.text;
  $('interact').querySelector('b').textContent=mode==='explore'&&travelAccess().ok?'传送阵':mode==='explore'&&atSea()?'海图':mode==='explore'&&atDesert()?'探索':mode==='explore'&&d<9?'试炼':'交互';$('travelBtn').innerHTML='<span>阵</span>'+(travelAccess().ok?'传送':'阵图');$('fly').querySelector('b').textContent=fly&&!wingFlying?'落剑':'御剑';$('fly').disabled=mode==='trial';$('wingFly').hidden=mode==='trial'||!isHan();$('wingFly').disabled=!canWing();$('wingFly').querySelector('b').textContent=wingFlying?'收翅':'风雷飞行';$('wingFly').querySelector('small').textContent=canWing()?K('wingFly'):'结丹解锁';$('wingFly').classList.toggle('wing-active',wingFlying);if(isHan()){$('skill1Name').textContent=training||rank()>=2?(mode==='explore'?'风雷遁':'风雷翅'):'遁术';$('skill2Name').textContent=training||rank()>=2?'青竹蜂云剑':'剑影分光';}
  paintCooldown('attack',attackCD,K('attack'));
  paintCooldown('dash',dashCD,K('dash'));
@@ -566,13 +593,13 @@ function refresh(){controlUI.applyHUD();applyQuestDrawer();if(!profile)return;co
  if(bloodEscapeActive)$('combatHint').textContent=mode==='explore'?'血影风雷遁 · '+K('bloodEscape')+'停止 · 高速飞行':'风雷盾持续护体 · 减伤45% · '+K('bloodEscape')+'关闭';
  }let wildTarget=mode==='explore'&&wildArea()?(targetLock?.wild&&!targetLock.dead&&dist(targetLock,player)<22?targetLock:nearest(16)):null;let wildActive=!!(wildTarget?.wild);$('bossHud').hidden=!(bossActive||wildActive);$('hud').classList.toggle('boss-active',bossActive);$('hud').classList.toggle('wild-active',wildActive);
  if(bossActive){const pct=clamp(boss.hp/boss.maxHp*100,0,100);$('bossName').textContent=BOSSES[level].name+' · 幻影';const bossPortrait=$('bossPortrait');bossPortrait.hidden=false;if(bossPortrait.dataset.model!==String(level)){bossPortrait.dataset.model=String(level);modelPortrait(bossPortrait,level,true);}$('bossHP').textContent=Math.ceil(pct)+'%';$('bossBar').style.width=pct+'%';}
- else if(wildActive){let spec=wildTarget.spec,pct=clamp(wildTarget.hp/wildTarget.maxHp*100,0,100);$('bossPortrait').hidden=true;$('bossName').textContent=spec.grade+'级 · '+spec.name;$('bossHP').textContent=Math.ceil(pct)+'%';$('bossBar').style.width=pct+'%';}
+ else if(wildActive){let spec=wildTarget.spec,pct=clamp(wildTarget.hp/wildTarget.maxHp*100,0,100);$('bossPortrait').hidden=true;$('bossName').textContent=wildName(spec);$('bossHP').textContent=Math.ceil(pct)+'%';$('bossBar').style.width=pct+'%';}
 
 }
 function drawMap(){paintMinimap($('mapCanvas'),{player,fly,trial:mode==='trial',worldMobs:mobs,resources:resourceNodes,waypoint:saveData.waypoint,quest:zones[level],atSea:atSea(),unlocked:rank(),targetLock});}
 function wildLabels(){const box=$('wildLabels');if(!box)return;if(!wildArea()||mode!=='explore'){box.innerHTML='';return}
  let out=[];const occupied=['bossHud','attack','skill1','skill2','thunder','array','lockTarget','interact','dash','fly','wingFly','bloodEscape','joystick','mapBtn','settings','questTitle'].map(id=>$(id)?.getBoundingClientRect?.()).filter(r=>r&&r.width>0&&r.height>0);for(let m of mobs.filter(m=>m.wild&&!m.dead&&dist(m,player)<28)){let v=new T.Vector3(m.x,m.y+2.1+(m.type>=3?.55:0),m.z).project(camera);if(v.z<-1||v.z>1||Math.abs(v.x)>1||Math.abs(v.y)>1)continue;let x=(v.x*.5+.5)*innerWidth,y=(-v.y*.5+.5)*innerHeight;if(occupied.some(r=>x+59>r.left&&x-59<r.right&&y>r.top&&y-26<r.bottom))continue;
- out.push('<div class="wild-label grade-'+m.spec.grade+'" style="left:'+x+'px;top:'+y+'px"><b>'+m.spec.grade+'级 '+m.spec.name+'</b><i><em style="width:'+Math.max(0,m.hp/m.maxHp*100)+'%"></em></i></div>');}
+ out.push('<div class="wild-label grade-'+m.spec.grade+'" style="left:'+x+'px;top:'+y+'px"><b>'+wildName(m.spec)+'</b><i><em style="width:'+Math.max(0,m.hp/m.maxHp*100)+'%"></em></i></div>');}
  box.innerHTML=out.join('');
 }
 function label(){

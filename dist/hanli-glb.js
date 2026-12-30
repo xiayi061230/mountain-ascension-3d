@@ -4,6 +4,7 @@ import * as T from './vendor/three.module.js';
 import {makeBambooSword} from './armory.js';
 import {makeItemModel} from './item-models.js';
 import {MOTIONS} from './character-motion.js';
+import {authorHanliMotions} from './hanli-motion.js';
 let template=null,pending=null,cloneSkeleton=null;
 export async function loadHanli(){
  if(template)return template;
@@ -27,9 +28,10 @@ export function makeGlbHanli(asset=template,clone=cloneSkeleton){
  if(!asset||!clone)return null;
  const object=new T.Group(),body=clone(asset.scene);
  body.name='HanLi_Blender_GLB';body.rotation.y=Math.PI;body.scale.setScalar(1.10);object.add(body);
- object.userData.blenderGLB=true;object.userData.modelRevision='hunyuan-v26';
- const mixer=new T.AnimationMixer(body),actions=new Map(asset.animations.map(c=>[c.name,mixer.clipAction(c)]));
- let state='Idle',last=null,serial=-1;actions.get(state)?.play();
+ object.userData.blenderGLB=true;object.userData.modelRevision='hunyuan-v27-motion';
+ const clips=authorHanliMotions(asset,clone),mixer=new T.AnimationMixer(body),actions=new Map(clips.map(c=>[c.name,mixer.clipAction(c)]));
+ const skeleton=[];body.traverse(o=>{if(o.isBone)skeleton.push(o)});
+ let state='Idle',last=null,serial=-1,transition=null,velocity=0,lift=0;actions.get(state)?.play();
  const hand=body.getObjectByName('handR')||body.getObjectByName('hand.R')||body.getObjectByName('hand_R');
  // The revised Hunyuan mesh has a wider palm; grip is fitted to its actual skinned vertex bounds.
  // The model origin is at the guard; put its actual handle midpoint inside the palm.
@@ -40,7 +42,7 @@ export function makeGlbHanli(asset=template,clone=cloneSkeleton){
  if(hand)hand.add(gripSocket);else object.add(gripSocket);
  sword.visible=false;
  // During flight all gestures keep parallel legs, including a mid-air sword cast.
- const flightClip=asset.animations.find(c=>c.name==='Flight'),lowerFlight=[];
+ const flightClip=clips.find(c=>c.name==='Flight'),lowerFlight=[];
  if(flightClip)for(const tr of flightClip.tracks){const [name,property]=tr.name.split('.');if(!/^(?:thigh|shin|foot|coat|coat_tip)[LR]$/.test(name)&&!/^coattip[LR]$/.test(name))continue;
   const bone=body.getObjectByName(name);if(!bone||property!=='quaternion')continue;lowerFlight.push({bone,interp:tr.createInterpolant()});
  }
@@ -49,23 +51,29 @@ export function makeGlbHanli(asset=template,clone=cloneSkeleton){
  const palm=makeItemModel('palm',{scale:.12});palm.position.set(-.218,.94,-.16);object.add(palm);
  function setAction(name,restart=false){
   if(name===state&&!restart)return;
-  const old=actions.get(state),next=actions.get(name);if(!next)return;
-  for(const action of actions.values())if(action!==old&&action!==next)action.stop();
+  const next=actions.get(name);if(!next)return;
+  transition={age:0,duration:name==='Flight'?.24:name==='Run'||name==='Idle'?.19:.13,pose:skeleton.map(b=>({q:b.quaternion.clone(),p:b.position.clone(),s:b.scale.clone()}))};
+  for(const action of actions.values())if(action!==next)action.stop();
   next.reset();next.enabled=true;next.setEffectiveWeight(1);next.setEffectiveTimeScale(1);
   if(MOTIONS[name]){next.setLoop(T.LoopOnce,1);next.clampWhenFinished=true;next.timeScale=next.getClip().duration/MOTIONS[name];}
   else{next.setLoop(T.LoopRepeat,Infinity);next.clampWhenFinished=false;}
-  next.play();if(old&&old!==next){old.stopFading();old.fadeOut(.09);next.fadeIn(.09);}state=name;
+  next.play();state=name;
  }
  function update(t,speed,attack,fly,motion){
   const dt=last===null?1/30:Math.min(.12,Math.max(0,t-last));last=t;
-  const requested=motion?.name||(attack>.01?'Attack':fly?'Flight':speed>.22?'Run':'Idle');
+  velocity+=(Math.min(9,speed)-velocity)*(1-Math.exp(-dt*12));
+  const requested=motion?.name||(attack>.01?'Attack':fly?'Flight':velocity>(state==='Run'?.20:.36)?'Run':'Idle');
   const next=actions.has(requested)?requested:attack>.01?'Cast':'Idle';
   const restart=!!motion&&serial!==motion.serial;
   if(motion)serial=motion.serial;
   setAction(next,restart);
-  if(next==='Run')actions.get('Run').timeScale=Math.min(1.85,Math.max(.65,speed/3.4));
+  if(next==='Run')actions.get('Run').timeScale=Math.min(1.48,Math.max(.78,velocity/4.35));
   if(next==='Flight')actions.get('Flight').timeScale=speed>1?1.25:.82;
   mixer.update(dt);
+  if(transition){transition.age+=dt;let u=Math.min(1,transition.age/transition.duration),w=u*u*(3-2*u);
+   for(let i=0;i<skeleton.length;i++){const b=skeleton[i],p=transition.pose[i];b.quaternion.slerp(p.q,1-w);b.position.lerp(p.p,1-w);b.scale.lerp(p.s,1-w);}
+   if(u===1)transition=null;
+  }
   // Preserve flight leg silhouette independent of upper-body casting state.
   lowerBlend+=(Number(fly)-lowerBlend)*(1-Math.exp(-dt*16));
   if(lowerBlend>.01&&flightClip){const phase=(t*(speed>1?1.25:.82))%flightClip.duration;
@@ -73,7 +81,9 @@ export function makeGlbHanli(asset=template,clone=cloneSkeleton){
   }
   // Han Li controls the flying sword remotely; only directly grasps it for ground running/normal attacks.
   sword.visible=!!hand&&!fly&&(next==='Run'||next==='Attack');
-  body.position.y=fly?.13+Math.sin(t*3.8)*.035:0;
+  lift+=(Number(fly)-lift)*(1-Math.exp(-dt*8));
+  body.position.y=lift*(.13+Math.sin(t*3.8)*.035);
+  body.rotation.x=lift*(.045+Math.min(.11,velocity*.012));
   object.userData.animation=state;
  }
  return {object,body,sword,gripSocket,update,mixer,actions,ready:Promise.resolve(true)};

@@ -35,3 +35,23 @@ export function completeCultivationTrial(save,region,rate){
   }
   return {...result,major,final,rankBefore:rank};
 }
+
+// Outdoor hunting can now raise both minor AND major realms. Additive save fields
+// keep old trials/records intact; a kill does not falsely mark a trial as cleared.
+export function completeWildCultivation(save,base,rate=1){
+ const rankBefore=save.unlocked,stageBefore=save.substage;
+ if(save.ascended)return {gained:0,advanced:0,major:false,final:false,rankBefore};
+ const gained=Math.max(0,Math.round((Number(base)||0)*(Number(rate)||0)));
+ if(!gained)return {gained:0,advanced:0,major:false,final:false,rankBefore};
+ save.cultivationXP+=gained;let advanced=0,major=false,final=false;
+ while(save.cultivationXP>=stageNeed(save.unlocked,save.substage)){
+  const need=stageNeed(save.unlocked,save.substage);
+  if(save.substage<5){save.cultivationXP-=need;save.substage++;advanced++;continue;}
+  if(major){save.cultivationXP=need;break;} // Never skip multiple major realms on one kill.
+  save.wildBreakthroughs=Array.isArray(save.wildBreakthroughs)?save.wildBreakthroughs:[];
+  if(!save.wildBreakthroughs.includes(save.unlocked))save.wildBreakthroughs.push(save.unlocked);
+  if(save.unlocked===MAJOR_COUNT-1){save.ascended=true;save.cultivationXP=need;final=true;break;}
+  save.cultivationXP-=need;save.unlocked++;save.substage=0;major=true;advanced++;
+ }
+ return {gained,advanced,major,final,rankBefore,stageBefore};
+}

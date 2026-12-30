@@ -79,3 +79,10 @@ Macro geographic distances are 100× previous release: 84,000m × 84,000m atlas;
 - Replaced the old Han Li mesh with the owner's Hunyuan 3D generated high-poly model's optimized derivative (not an official anime production asset). Source preserved on the owner's Windows machine. The in-game model uses 85,000 triangles, 26 bones, a 2048×2048 color map and 1024×1024 roughness/metalness and normal maps, approximately 8.76 MB GLB. Original high-poly mesh and 4K textures remain intact outside the game.
 - Compatible named Idle, Run, Attack, Cast, Array, Guard, Dash and Flight actions. Refined boot skin weights, independently moving elbows, a conservative run stride, parallel flight legs and the right-palm grip position fitted to the new mesh. Existing spells, flight, physical teleport network, save schema and the other twelve heroes are unchanged. This is automated game skinning and still needs human cloth/finger polish for cinematic-grade animation.
 - Structural and real Three.js animation-mixer checks: verification-v26-glb.json, verification-v26-motion.json, verification-v26-flight-grip.json. Local browser compatibility mode opened the new Han Li inspection, continued the test save in Tiansha mainland, activated Wind-Thunder Wings, and cast the bamboo flying swords midair. Hardware WebGL/mobile device testing not available in the cloud browser.
+
+## V27 — 野外猎妖修炼、自然动作
+- 八大区域附近与大陆野外接入流式野怪，外星海及天沙大陆保留原物种和传送机制。野怪类型按地区分级，避开试炼台与传送阵，距离外卸载，击杀后延迟刷新。
+- 真实野外击杀获得修为、妖丹与灵矿，灵根/功法修炼倍率有效，低等级妖兽收益递减；全部 48 个大小阶段都可由野外猎妖推进，不强制完成试炼。突破不改变地图位置、不重置背包、不冒充已完成试炼，原试炼路线保留。陆地野外战败回到已解锁的最近陆上传送阵；修为/掉落保留。
+- 韩立仍使用 V26 的原始 8.76MB 混元衍生模型。重建由腿部 IK、落脚/抬脚、髋部重心、肩肘反摆、胸腰与头/袍/发随动共同驱动的步态，技能和飞行切换增加姿态连续过渡。握剑中心及飞行并腿校准保留。
+- `node verify-wild-progression.mjs` 验证全部48阶段、八个区域真实刷怪、飞剑击杀、大小境界突破、背包、存档、传送及战败保留。 `node verify-hanli-natural.mjs` 验证真实骨骼动作连续性，关键姿态经 Blender 实际渲染。
+- 本地兼容3D浏览器从天沙大陆经实体传送阵进入黄枫谷，实战击杀野狼，修为从23%上升至27%，提示修为+3及妖丹×1。未实测实体手机GPU，模型的衣物和手指仍为游戏级自动权重。
