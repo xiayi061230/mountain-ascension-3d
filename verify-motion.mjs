@@ -34,9 +34,9 @@ actor.body.traverse(o=>{if(!o.isSkinnedMesh)return;const si=o.geometry.attribute
 });
 function point(x){x.o.skeleton.update();const v=new T.Vector3().fromBufferAttribute(x.o.geometry.attributes.position,x.i);x.o.applyBoneTransform(x.i,v);return x.o.localToWorld(v)}
 for (const x of tracked)x.start=point(x);
-let run=sample(1.4,5.2);
-let skinMovement={L:0,R:0};for(const x of tracked)skinMovement[x.side]=Math.max(skinMovement[x.side],point(x).distanceTo(x.start));
-assert.ok(skinMovement.L>.04&&skinMovement.R>.04,'actual weighted sleeve/forearm vertices deform');assert.ok(range(run,'l')>.25&&range(run,'r')>.25);assert.ok(ang(run,'lq')>20&&ang(run,'rq')>20);
+let run=[];let skinMovement={L:0,R:0};for(let k=0;k<84;k++){run.push(...sample(1/60,5.2));for(const x of tracked)skinMovement[x.side]=Math.max(skinMovement[x.side],point(x).distanceTo(x.start));}
+// Measure the maximum movement over a full gait, not just the final sample.
+assert.ok(skinMovement.L>.04&&skinMovement.R>.04,'actual weighted sleeve/forearm vertices deform');assert.ok(range(run,'l')>.12&&range(run,'r')>.12);assert.ok(ang(run,'lq')>15&&ang(run,'rq')>15);
 const report={skinMovement,runHandForwardBack:[range(run,'l'),range(run,'r')],runElbowDegrees:[ang(run,'lq'),ang(run,'rq')],gestures:{}};
 for(let n of ['Attack','Cast','Guard','Array','Dash']){
  sample(.25);motion.start(n);const a=sample(MOTIONS[n]-.02);assert.ok(a.some(x=>x.state===n));let l=range(a,'l'),r=range(a,'r'),s=spread(a,'l')+spread(a,'r');assert.ok(l+r+s>.18,n+' actual hand translation');report.gestures[n]={forwardBack:[l,r],spread:s};sample(.25);

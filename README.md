@@ -74,3 +74,8 @@ Macro geographic distances are 100× previous release: 84,000m × 84,000m atlas;
 - 测试：node verify-desert.mjs、node verify-travel-network.mjs、node verify-world-stream.mjs；820×369 模拟横屏实际操作古城到绿洲/峡谷。尚未在实体 Android GPU 上测性能。
 - 本项目为非官方同人个人学习/测试作品，世界坐标和天沙据点是独立创作，不是官方测绘或官方动画资产。外部画像、角色及商标权利归各权利人，未经许可勿公开或商业发行。
 - 本地启动：在项目根目录执行 `python -m http.server 8000 --directory dist`，浏览器打开 http://localhost:8000 。无需安装 npm 依赖。
+
+## V26 — Hunyuan Han Li gameplay model
+- Replaced the old Han Li mesh with the owner's Hunyuan 3D generated high-poly model's optimized derivative (not an official anime production asset). Source preserved on the owner's Windows machine. The in-game model uses 85,000 triangles, 26 bones, a 2048×2048 color map and 1024×1024 roughness/metalness and normal maps, approximately 8.76 MB GLB. Original high-poly mesh and 4K textures remain intact outside the game.
+- Compatible named Idle, Run, Attack, Cast, Array, Guard, Dash and Flight actions. Refined boot skin weights, independently moving elbows, a conservative run stride, parallel flight legs and the right-palm grip position fitted to the new mesh. Existing spells, flight, physical teleport network, save schema and the other twelve heroes are unchanged. This is automated game skinning and still needs human cloth/finger polish for cinematic-grade animation.
+- Structural and real Three.js animation-mixer checks: verification-v26-glb.json, verification-v26-motion.json, verification-v26-flight-grip.json. Local browser compatibility mode opened the new Han Li inspection, continued the test save in Tiansha mainland, activated Wind-Thunder Wings, and cast the bamboo flying swords midair. Hardware WebGL/mobile device testing not available in the cloud browser.

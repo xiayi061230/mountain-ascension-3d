@@ -227,7 +227,7 @@ export function makeHero3(h){
   if(!asset)return false;
   const model=makeGlbHanli();if(!model)return false;
   wrapper.remove(fallback.object);wrapper.add(model.object);active=model;
-  wrapper.userData.blenderGLB=true;result.body=model.body;result.sword=model.sword;
+  wrapper.userData.blenderGLB=true;wrapper.userData.modelRevision='hunyuan-v26';result.body=model.body;result.sword=model.sword;
   return true;
  });
  return result;

@@ -10,7 +10,7 @@ export async function loadHanli(){
  if(!globalThis.document||import.meta.url.startsWith('file:'))return null;
  if(!pending)pending=(async()=>{
   const [{GLTFLoader},{clone}]=await Promise.all([import('./vendor/loaders/GLTFLoader.js'),import('./vendor/utils/SkeletonUtils.js')]);
-  const gltf=await new GLTFLoader().loadAsync(new URL('./art/models/hanli.glb',import.meta.url).href);
+  const gltf=await new GLTFLoader().loadAsync(new URL('./art/models/hanli.glb?v=hunyuan26',import.meta.url).href);
   cloneSkeleton=clone;
   gltf.scene.traverse(o=>{if(o.isMesh){
    o.castShadow=o.receiveShadow=true;o.frustumCulled=false;
@@ -27,14 +27,14 @@ export function makeGlbHanli(asset=template,clone=cloneSkeleton){
  if(!asset||!clone)return null;
  const object=new T.Group(),body=clone(asset.scene);
  body.name='HanLi_Blender_GLB';body.rotation.y=Math.PI;body.scale.setScalar(1.10);object.add(body);
- object.userData.blenderGLB=true;
+ object.userData.blenderGLB=true;object.userData.modelRevision='hunyuan-v26';
  const mixer=new T.AnimationMixer(body),actions=new Map(asset.animations.map(c=>[c.name,mixer.clipAction(c)]));
  let state='Idle',last=null,serial=-1;actions.get(state)?.play();
  const hand=body.getObjectByName('handR')||body.getObjectByName('hand.R')||body.getObjectByName('hand_R');
- // Blender hand-local grip axis: the thumb lies on negative Z, fingers curl into negative X.
+ // The revised Hunyuan mesh has a wider palm; grip is fitted to its actual skinned vertex bounds.
  // The model origin is at the guard; put its actual handle midpoint inside the palm.
  const sword=makeBambooSword(false),gripSocket=new T.Group(),gripScale=.52;
- gripSocket.name='RightPalmGrip';gripSocket.position.set(-.028,.108,-.008);
+ gripSocket.name='RightPalmGrip';gripSocket.position.set(-.031,.071,-.049);
  gripSocket.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(0,0,-1));
  gripSocket.add(sword);sword.scale.setScalar(gripScale);sword.position.set(0,.24*gripScale,0);
  if(hand)hand.add(gripSocket);else object.add(gripSocket);
